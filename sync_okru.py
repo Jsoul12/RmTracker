@@ -50,8 +50,27 @@ def main():
             try:
                 cookies = json.loads(cookies_raw)
                 if isinstance(cookies, list):
-                    context.add_cookies(cookies)
-                    print(f"Cookies cargadas: {len(cookies)}")
+                    valid_same_site = {"strict": "Strict", "lax": "Lax", "none": "None", "no_restriction": "None"}
+                    cleaned = []
+                    for c in cookies:
+                        if not isinstance(c, dict) or "name" not in c or "value" not in c:
+                            continue
+                        item = {
+                            "name": str(c["name"]),
+                            "value": str(c["value"]),
+                            "domain": c.get("domain", ".ok.ru"),
+                            "path": c.get("path", "/"),
+                        }
+                        if "secure" in c:
+                            item["secure"] = bool(c["secure"])
+                        if "httpOnly" in c:
+                            item["httpOnly"] = bool(c["httpOnly"])
+                        raw_ss = str(c.get("sameSite", "")).lower()
+                        if raw_ss in valid_same_site:
+                            item["sameSite"] = valid_same_site[raw_ss]
+                        cleaned.append(item)
+                    context.add_cookies(cleaned)
+                    print(f"Cookies cargadas: {len(cleaned)}")
             except Exception as exc:
                 print(f"No se pudieron cargar cookies: {exc}")
 
