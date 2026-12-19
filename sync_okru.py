@@ -11,10 +11,89 @@ from playwright.sync_api import sync_playwright
 PROFILE_URL = "https://ok.ru/profile/591857113543/video"
 OUTPUT_FILE = "episodes_auto.json"
 MAX_VIDEOS_TO_OPEN = 300
+MIN_EPISODE = 819  # Salta episodios <= 818 que ya tienes en index.html
+# API pública de Wikipedia (sin API key) para autocompletar título, invitados y fecha
+WIKI_API_URL = "https://en.wikipedia.org/w/api.php"
+WIKI_PAGES = [
+    "List of Running Man episodes (2025)",
+    "List of Running Man episodes (2026)",
+]
 
 # Expresión regular más flexible para detectar "RM E830", "RM822", "RM-822", "Running Man 819", etc.
 EP_REGEX = re.compile(r"\b(?:rm|running\s*man)[\s_-]*e?(\d{3,4})\b", re.IGNORECASE)
 VIDEO_ID_REGEX = re.compile(r"/video/(\d+)")
+
+
+def clean_wiki_text(text: str) -> str:
+    """Limpia etiquetas HTML/referencias de Wikipedia."""
+    text = re.sub(r"\[[^\]]*\]", "", text)
+    text = re.sub(r"<[^>]+>", " ", text)
+    text = re.sub(r"\s+", " ", text)
+    return text.strip()
+
+
+def fetch_wikipedia_metadata() -> dict:
+    """Obtiene {ep_num: {title, guests, date}} desde la API pública de Wikipedia."""
+    import urllib.parse
+    import urllib.request
+    from html import unescape
+
+    meta = {}
+    for page_title in WIKI_PAGES:
+        params = urllib.parse.urlencode({
+            "action": "parse",
+            "page": page_title,
+            "prop": "text",
+            "format": "json",
+        })
+        url = f"{WIKI_API_URL}?{params}"
+        req = urllib.request.Request(url, headers={"User-Agent": "RmTrackerBot/1.0"})
+        try:
+            with urllib.request.urlopen(req, timeout=20) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            html = data.get("parse", {}).get("text", {}).get("*", "")
+            if not html:
+                continue
+
+            # Buscar filas de tabla que empiecen por número de episodio (700–999)
+            rows = re.findall(r"<tr[^>]*>(.*?)</tr>", html, flags=re.S | re.I)
+            for row in rows:
+                cells = re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", row, flags=re.S | re.I)
+                if len(cells) < 3:
+                    continue
+                first = clean_wiki_text(unescape(cells[0]))
+                ep_match = re.match(r"^(\d{3,4})\b", first)
+                if not ep_match:
+                    continue
+                ep_num = int(ep_match.group(1))
+                if ep_num < 715:
+                    continue
+
+                # Detectar fecha en las primeras columnas
+                date_val = ""
+                for c in cells[1:4]:
+                    c_text = clean_wiki_text(unescape(c))
+                    iso_match = re.search(r"(20\d{2}-\d{2}-\d{2})", c_text)
+                    if iso_match:
+                        date_val = iso_match.group(1)
+                        break
+
+                title_val = clean_wiki_text(unescape(cells[2])) if len(cells) > 2 else ""
+                guests_val = clean_wiki_text(unescape(cells[3])) if len(cells) > 3 else ""
+                if not guests_val or guests_val.lower() in ("none", "n/a", "—", "-"):
+                    guests_val = "Sin invitados"
+
+                if ep_num not in meta:
+                    meta[ep_num] = {
+                        "titleEs": title_val or f"Episodio {ep_num}",
+                        "guests": guests_val,
+                        "date": date_val,
+                    }
+        except Exception as exc:
+            print(f"No se pudo consultar Wikipedia ({page_title}): {exc}")
+
+    print(f"Metadatos cargados desde Wikipedia: {len(meta)} episodios.")
+    return meta
 
 
 def load_existing(path: str) -> dict:
@@ -152,20 +231,44 @@ def main():
         if not match:
             continue
         ep_num = int(match.group(1))
-        if ep_num not in existing:
-            existing[ep_num] = {
-                "ep": ep_num,
-                "id": video_id,
-                "titleEs": f"Episodio {ep_num}",
-                "guests": "Por completar",
-            }
-            found += 1
+        if ep_num < MIN_EPISODE:
+            continue
+        if ep_num in existing:
+            print(f"  [Ep {ep_num}] ya existe en {OUTPUT_FILE}, se omite.")
+            continue
+        existing[ep_num] = {
+            "ep": ep_num,
+            "id": video_id,
+            "titleEs": f"Episodio {ep_num}",
+            "guests": "Por completar",
+        }
+        found += 1
+
+    # Autocompletar título, invitados y fecha desde la API de Wikipedia
+    wiki_meta = fetch_wikipedia_metadata()
+    enriched = 0
+    for ep_num, item in existing.items():
+        w = wiki_meta.get(ep_num)
+        if not w:
+            continue
+        changed = False
+        if (not item.get("titleEs") or item.get("titleEs") == f"Episodio {ep_num}") and w.get("titleEs"):
+            item["titleEs"] = w["titleEs"]
+            changed = True
+        if (not item.get("guests") or item.get("guests") == "Por completar") and w.get("guests"):
+            item["guests"] = w["guests"]
+            changed = True
+        if not item.get("date") and w.get("date"):
+            item["date"] = w["date"]
+            changed = True
+        if changed:
+            enriched += 1
 
     ordered = [existing[k] for k in sorted(existing.keys())]
     with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
         json.dump(ordered, f, ensure_ascii=False, indent=2)
 
-    print(f"Listo: {found} episodios nuevos agregados. Total en {OUTPUT_FILE}: {len(ordered)}.")
+    print(f"Listo: {found} episodios nuevos, {enriched} autocompletados con Wikipedia. Total en {OUTPUT_FILE}: {len(ordered)}.")
 
 
 if __name__ == "__main__":
