@@ -281,6 +281,14 @@
             <label for="modalDateInput" class="mb-1 block text-[11px] font-medium text-zinc-400">Fecha de emisión</label>
             <input id="modalDateInput" type="text" placeholder="Ej. 2024-08-18" class="w-full rounded-lg border border-white/10 bg-vikiBg px-3 py-2 text-xs text-white outline-none focus:border-blue-500" />
           </div>
+          <div>
+            <label for="modalTimeInput" class="mb-1 block text-[11px] font-medium text-zinc-400">Minuto donde quedaste (ej. 42:15)</label>
+            <input id="modalTimeInput" type="text" placeholder="Ej. 42:15 o 1:10:00" class="w-full rounded-lg border border-white/10 bg-vikiBg px-3 py-2 text-xs text-white outline-none focus:border-blue-500" />
+          </div>
+          <div>
+            <label for="modalDurationInput" class="mb-1 block text-[11px] font-medium text-zinc-400">Duración total (opcional, ej. 1:35:00)</label>
+            <input id="modalDurationInput" type="text" placeholder="Por defecto 1:35:00" class="w-full rounded-lg border border-white/10 bg-vikiBg px-3 py-2 text-xs text-white outline-none focus:border-blue-500" />
+          </div>
           <div class="sm:col-span-2">
             <label for="modalGuestsInput" class="mb-1 block text-[11px] font-medium text-zinc-400">Invitados</label>
             <input id="modalGuestsInput" type="text" class="w-full rounded-lg border border-white/10 bg-vikiBg px-3 py-2 text-xs text-white outline-none focus:border-blue-500" />
@@ -704,9 +712,24 @@
       };
     };
     window.__applyCloudState = function (cloudData) {
+      const mergedMap = new Map();
+      // 1. Mantener primero lo que ya se cargó localmente (incluye episodes_auto.json)
+      state.extraEpisodes.forEach(item => {
+        if (item && item.ep) mergedMap.set(Number(item.ep), item);
+      });
+      // 2. Fusionar con lo que viene de la nube sin borrar episodios nuevos
+      if (Array.isArray(cloudData.extraEpisodes)) {
+        cloudData.extraEpisodes.forEach(item => {
+          if (item && item.ep) {
+            const ep = Number(item.ep);
+            const localItem = mergedMap.get(ep) || {};
+            mergedMap.set(ep, { ...localItem, ...item });
+          }
+        });
+      }
       state = {
         progress: { ...state.progress, ...(cloudData.progress || {}) },
-        extraEpisodes: Array.isArray(cloudData.extraEpisodes) ? cloudData.extraEpisodes : state.extraEpisodes,
+        extraEpisodes: Array.from(mergedMap.values()).sort((a, b) => a.ep - b.ep),
         autoMark: cloudData.autoMark !== false
       };
       try {
@@ -737,9 +760,31 @@
         title: saved.title !== undefined && saved.title !== '' ? saved.title : (extra.titleEs || base.titleEs || ''),
         guests: saved.guests !== undefined && saved.guests !== '' ? saved.guests : (extra.guests || base.guests || ''),
         date: saved.date || '',
+        time: saved.time || '',
+        duration: saved.duration || '',
         notes: saved.notes || '',
         thumb: saved.thumb || ''
       };
+    }
+
+    function parseTimeToSeconds(str) {
+      if (!str) return 0;
+      const parts = String(str).trim().split(':').map(n => Number(n));
+      if (parts.some(isNaN)) return 0;
+      if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+      if (parts.length === 2) return parts[0] * 60 + parts[1];
+      return parts[0] * 60;
+    }
+
+    function getProgressPercent(meta) {
+      if (meta.status === 'visto') return 100;
+      const cur = parseTimeToSeconds(meta.time);
+      if (cur > 0) {
+        const total = parseTimeToSeconds(meta.duration) || 5700; // 1h35m por defecto
+        return Math.min(99, Math.max(4, Math.round((cur / total) * 100)));
+      }
+      if (meta.status === 'mitad') return 50;
+      return 0;
     }
 
     function getEpisodeYear(epNum, meta) {
@@ -924,6 +969,8 @@
         const st = getStatusInfo(meta.status);
         const bgGrad = FRAME_GRADIENTS[item.ep % FRAME_GRADIENTS.length];
         const hasThumb = meta.thumb && meta.thumb.trim().length > 0;
+        const barPct = getProgressPercent(meta);
+        const barColor = meta.status === 'visto' ? 'bg-emerald-500' : (meta.status === 'abandonado' ? 'bg-rose-500' : 'bg-vikiBlue');
 
         return `
           <article
@@ -953,9 +1000,15 @@
                 </span>
               </div>
 
-              <div class="pointer-events-none absolute bottom-2 left-3 z-10">
+              <div class="pointer-events-none absolute bottom-2 left-3 right-3 z-10 flex items-end justify-between">
                 <span class="text-xl font-bold tracking-tight text-white/95 drop-shadow-md">Ep ${item.ep}</span>
+                ${meta.time ? `<span class="rounded bg-black/70 px-1.5 py-0.5 text-[10px] font-semibold text-zinc-200 backdrop-blur-sm">${escapeHtml(meta.time)}</span>` : ''}
               </div>
+            </div>
+
+            <!-- Barra delgada de progreso entre la imagen y el título -->
+            <div class="h-[3px] w-full bg-white/10">
+              <div class="h-full ${barColor} transition-all duration-300" style="width: ${barPct}%;"></div>
             </div>
 
             <div class="flex flex-1 flex-col gap-1 p-3">
@@ -993,6 +1046,8 @@
 
       document.getElementById('modalTitleInput').value = meta.title || '';
       document.getElementById('modalDateInput').value = meta.date || '';
+      document.getElementById('modalTimeInput').value = meta.time || '';
+      document.getElementById('modalDurationInput').value = meta.duration || '';
       document.getElementById('modalGuestsInput').value = meta.guests || '';
       document.getElementById('modalNotesInput').value = meta.notes || '';
       document.getElementById('modalThumbInput').value = meta.thumb && !meta.thumb.startsWith('data:') ? meta.thumb : '';
@@ -1035,14 +1090,16 @@
       });
     });
 
-    ['modalTitleInput', 'modalDateInput', 'modalGuestsInput', 'modalNotesInput'].forEach(id => {
+    ['modalTitleInput', 'modalDateInput', 'modalTimeInput', 'modalDurationInput', 'modalGuestsInput', 'modalNotesInput'].forEach(id => {
       document.getElementById(id).addEventListener('input', () => {
         if (!activeModalEp) return;
         const title = document.getElementById('modalTitleInput').value.trim();
         const date = document.getElementById('modalDateInput').value.trim();
+        const time = document.getElementById('modalTimeInput').value.trim();
+        const duration = document.getElementById('modalDurationInput').value.trim();
         const guests = document.getElementById('modalGuestsInput').value.trim();
         const notes = document.getElementById('modalNotesInput').value.trim();
-        updateMeta(activeModalEp, { title, date, guests, notes });
+        updateMeta(activeModalEp, { title, date, time, duration, guests, notes });
         document.getElementById('modalEpTitle').textContent = `Ep ${activeModalEp}${title ? ' — ' + title : ''}`;
       });
     });
