@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Running Man • 104 episodios (E715–E818)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            vikiBg: '#0b0c0f',
+            vikiSurface: '#14161a',
+            vikiCard: '#14161a',
+            vikiBlue: '#0f79f4',
+            vikiBorder: 'rgba(255,255,255,0.08)'
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    html, body {
+      background-color: #0b0c0f;
+      color: #f4f4f5;
+      font-family: 'Inter', sans-serif;
+      scroll-behavior: smooth;
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b0c0f;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2a2a35;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3f3f50;
+    }
+
+    .viki-card {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.25s ease;
+    }
+    .viki-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 32px -12px rgba(0, 0, 0, 0.85);
+    }
+    .viki-card .card-bg-img {
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
+    }
+    .viki-card:hover .card-bg-img {
+      transform: scale(1.06);
+      filter: brightness(0.65);
+    }
+    .viki-card .hover-overlay {
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.24s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .viki-card:hover .hover-overlay {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .st-visto { border-color: rgba(16, 185, 129, 0.4); }
+    .st-mitad { border-color: rgba(245, 158, 11, 0.45); }
+    .st-abandonado { border-color: rgba(244, 63, 94, 0.4); }
+    .st-pendiente { border-color: rgba(255, 255, 255, 0.08); }
+
+    .modal-backdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .modal-panel {
+      opacity: 0;
+      transform: scale(0.96) translateY(10px);
+      transition: opacity 0.25s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .modal-backdrop.open .modal-panel {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+
+    @keyframes toastIn {
+      0% { opacity: 0; transform: translate(-50%, 14px) scale(0.96); }
+      100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    }
+    .toast-anim {
+      animation: toastIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-blue-500/30 selection:text-blue-200">
+
+  <!-- Pantalla de bloqueo privada (solo visible si no has iniciado sesión) -->
+  <div id="lockScreen" class="fixed inset-0 z-[100] flex items-center justify-center bg-vikiBg p-4">
+    <div class="w-full max-w-sm rounded-2xl border border-white/10 bg-vikiSurface p-6 shadow-2xl">
+      <div class="mb-5 flex flex-col items-center text-center">
+        <div class="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-amber-500/15 text-amber-400">
+          <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+        </div>
+        <h1 class="text-lg font-extrabold text-white">Running Man Tracker</h1>
+        <p class="mt-1 text-xs text-zinc-400">Acceso privado. Inicia sesión con tu cuenta de Firebase para continuar.</p>
+      </div>
+
+      <form id="lockLoginForm" class="space-y-3">
+        <div>
+          <label for="lockEmailInput" class="mb-1 block text-[11px] font-medium text-zinc-400">Correo electrónico</label>
+          <input id="lockEmailInput" type="email" required placeholder="tu-correo@gmail.com" class="w-full rounded-lg border border-white/10 bg-vikiBg px-3 py-2 text-xs text-white placeholder-zinc-600 outline-none focus:border-amber-500" />
+        </div>
+        <div>
+          <label for="lockPassInput" class="mb-1 block text-[11px] font-medium text-zinc-400">Contraseña</label>
+          <input id="lockPassInput" type="password" required placeholder="••••••••" class="w-full rounded-lg border border-white/10 bg-vikiBg px-3 py-2 text-xs text-white placeholder-zinc-600 outline-none focus:border-amber-500" />
+        </div>
+        <div id="lockErrorMsg" class="hidden rounded-lg border border-rose-500/30 bg-rose-500/10 p-2 text-[11px] text-rose-300"></div>
+        <button type="submit" id="lockSubmitBtn" class="w-full rounded-lg bg-amber-500 px-4 py-2.5 text-xs font-bold text-black transition hover:bg-amber-400">
+          Entrar
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Contenido principal (oculto hasta iniciar sesión) -->
+  <div id="appShell" class="mx-auto hidden max-w-[1380px] px-4 py-6 sm:px-6 lg:px-8">
+
+    <!-- Top Viki-Style Header -->
+    <header class="mb-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div class="flex items-center gap-2.5">
+        <svg class="h-4 w-4 text-vikiBlue" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M5 3l14 9-14 9V3z" />
+        </svg>
+        <h1 class="text-2xl font-extrabold tracking-tight text-white">
+          <span id="episodeCountTitle">104 episodios</span>
+        </h1>
+        <span id="progressSummaryPill" class="ml-2 rounded-full border border-white/10 bg-vikiSurface px-2.5 py-0.5 text-[11px] font-semibold text-zinc-300">
+          0 vistos (0%)
+        </span>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="openAuthBtn" class="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs font-semibold text-amber-300 transition hover:bg-amber-500/20">
+          <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
+          </svg>
+          <span id="authBtnLabel">Conectado</span>
+        </button>
+
+        <button id="openTmdbBtn" class="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs font-semibold text-emerald-300 transition hover:bg-emerald-500/20">
+          Auto-imágenes (TMDB)
+        </button>
+
+        <button id="openImportBtn" class="rounded-lg border border-white/15 bg-vikiSurface px-3 py-1.5 text-xs font-semibold text-zinc-200 transition hover:bg-white/10">
+          Importar lista
+        </button>
+
+        <button id="shareProgressBtn" class="rounded-lg border border-white/15 bg-vikiSurface px-3 py-1.5 text-xs font-semibold text-zinc-200 transition hover:bg-white/10">
+          Compartir progreso
+        </button>
+
+        <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-white/10 bg-vikiSurface px-2.5 py-1.5 text-xs text-zinc-300">
+          <input id="autoMarkToggle" type="checkbox" class="h-3.5 w-3.5 rounded accent-emerald-500" />
+          Auto-visto
+        </label>
+
+        <button id="exportJsonBtn" class="rounded-lg border border-white/10 bg-vikiSurface px-2.5 py-1.5 text-xs text-zinc-300 transition hover:bg-white/10" title="Exportar respaldo JSON">
+          Exportar
+        </button>
+
+        <label class="cursor-pointer rounded-lg border border-white/10 bg-vikiSurface px-2.5 py-1.5 text-xs text-zinc-300 transition hover:bg-white/10" title="Importar respaldo JSON">
+          Restaurar
+          <input id="importJsonInput" type="file" accept=".json" class="hidden" />
+        </label>
+
+        <button id="resetProgressBtn" class="rounded-lg border border-rose-500/25 bg-rose-500/10 px-2.5 py-1.5 text-xs text-rose-300 transition hover:bg-rose-500/20" title="Reiniciar progreso">
+          Reiniciar
+        </button>
+      </div>
+    </header>
+
+    <!-- Year Tabs -->
+    <div id="yearTabs" class="mb-3 flex flex-wrap items-center gap-1.5"></div>
+
+    <!-- Range Tabs + Search & Status Filter -->
+    <div class="mb-6 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+      <div id="rangeTabs" class="flex flex-wrap items-center gap-1.5"></div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <select id="statusFilterSelect" class="rounded-lg border border-white/10 bg-vikiSurface px-3 py-1.5 text-xs text-zinc-200 outline-none focus:border-white/30">
+          <option value="todos">Todos los estados</option>
+          <option value="pendiente">Pendientes</option>
+          <option value="mitad">A mitad</option>
+          <option value="visto">Vistos</option>
+          <option value="abandonado">Abandonados</option>
+        </select>
+
+        <div class="relative">
+          <input id="searchInput" type="text" placeholder="Buscar ep, título o invitado..." class="w-56 rounded-lg border border-white/15 bg-vikiSurface py-1.5 pl-3 pr-8 text-xs text-white placeholder-zinc-500 outline-none focus:border-white/40 sm:w-64" />
+          <svg class="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Episodes Grid -->
+    <main>
+      <div id="episodesGrid" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"></div>
+
+      <div id="emptyState" class="hidden rounded-xl border border-white/10 bg-vikiSurface p-12 text-center">
+        <p class="mb-3 text-sm text-zinc-400">No se encontraron episodios con esos filtros.</p>
+        <button id="clearFiltersBtn" class="rounded-lg bg-white px-4 py-1.5 text-xs font-bold text-black transition hover:bg-zinc-200">
+          Limpiar filtros
+        </button>
+      </div>
+    </main>
+  </div>
+
+  <!-- Video Player & Episode Edit Modal -->
+  <div id="videoModal" class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-3 backdrop-blur-sm sm:p-5">
+    <div class="modal-panel flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-xl border border-white/10 bg-vikiSurface shadow-2xl">
+      <div class="flex items-center justify-between border-b border-white/[0.08] px-5 py-3">
+        <div class="min-w-0 pr-4">
+          <h2 id="modalEpTitle" class="truncate text-base font-bold text-white">Ep</h2>
+          <p id="modalEpSub" class="text-[11px] text-zinc-400"></p>
+        </div>
+        <div class="flex items-center gap-2">
+          <a id="modalExternalLink" href="#" target="_blank" rel="noopener noreferrer" class="rounded-lg border border-white/15 px-3 py-1.5 text-xs font-semibold text-zinc-200 transition hover:bg-white/10">
+            Abrir en OK.RU
+          </a>
+          <button id="closeVideoModal" class="rounded-lg p-1.5 text-zinc-400 transition hover:bg-white/10 hover:text-white">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="overflow-y-auto p-4 sm:p-5">
+        <div class="mb-4 aspect-video w-full overflow-hidden rounded-lg bg-black">
+          <iframe id="modalVideoIframe" src="" class="h-full w-full" allowfullscreen frameborder="0" allow="autoplay; fullscreen"></iframe>
+        </div>
+
+        <div class="mb-4 flex flex-wrap items-center gap-2">
+          <span class="mr-1 text-xs font-semibold text-zinc-400">Estado:</span>
+          <button data-status="pendiente" class="modal-status-btn rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-zinc-300 transition hover:bg-white/10">Pendiente</button>
+          <button data-status="mitad" class="modal-status-btn rounded-lg border border-amber-500/20 bg-amber-500/10 px-3 py-1.5 text-xs font-semibold text-amber-300 transition hover:bg-amber-500/20">A mitad</button>
+          <button data-status="visto" class="modal-status-btn rounded-lg border border-emerald-500/20 bg-emerald-500/10 px-3 py-1.5 text-xs font-semibold text-emerald-300 transition hover:bg-emerald-500/20">Visto</button>
+          <button data-status="abandonado" class="modal-status-btn rounded-lg border border-rose-500/20 bg-rose-500/10 px-3 py-1.5 text-xs font-semibold text-rose-300 transition hover:bg-rose-500/20">Abandonado</button>
+        </div>
+
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div>
+            <label for="modalTitleInput" class="mb-1 block text-[11px] font-medium text-zinc-400">Título (Español)</label>
+            <input id="modalTitleInput" type="text" class="w-full rounded-lg border border-white/10 bg-vikiBg px-3 py-2 text-xs text-white outline-none focus:border-blue-500" />
+          </div>
+          <div>
+            <label for="modalDateInput" class="mb-1 block text-[11px] font-medium text-zinc-400">Fecha de emisión</label>
+            <input id="modalDateInput" type="text" placeholder="Ej. 2024-08-18" class="w-full rounded-lg border border-white/10 bg-vikiBg px-3 py-2 text-xs text-white outline-none focus:border-blue-500" />
+          </div>
+          <div class="sm:col-span-2">
+            <label for="modalGuestsInput" class="mb-1 block text-[11px] font-medium text-zinc-400">Invitados</label>
+            <input id="modalGuestsInput" type="text" class="w-full rounded-lg border border-white/10 bg-vikiBg px-3 py-2 text-xs text-white outline-none focus:border-blue-500" />
+          </div>
+          <div class="sm:col-span-2">
+            <label for="modalNotesInput" class="mb-1 block text-[11px] font-medium text-zinc-400">Notas personales</label>
+            <textarea id="modalNotesInput" rows="2" class="w-full rounded-lg border border-white/10 bg-vikiBg px-3 py-2 text-xs text-white outline-none focus:border-blue-500"></textarea>
+          </div>
+          <div class="sm:col-span-2">
+            <label for="modalThumbInput" class="mb-1 block text-[11px] font-medium text-zinc-400">URL de miniatura / fotograma</label>
+            <div class="flex flex-wrap gap-2">
+              <input id="modalThumbInput" type="text" placeholder="https://..." class="min-w-[200px] flex-1 rounded-lg border border-white/10 bg-vikiBg px-3 py-2 text-xs text-white outline-none focus:border-blue-500" />
+              <label class="cursor-pointer rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-xs font-semibold text-zinc-200 transition hover:bg-white/10">
+                Subir imagen
+                <input id="modalThumbFile" type="file" accept="image/*" class="hidden" />
+              </label>
+              <button id="clearThumbBtn" type="button" class="rounded-lg border border-rose-500/25 bg-rose-500/10 px-3 py-2 text-xs font-semibold text-rose-300 transition hover:bg-rose-500/20">
+                Quitar
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bulk Import Modal -->
+  <div id="importModal" class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm">
+    <div class="modal-panel w-full max-w-2xl overflow-hidden rounded-xl border border-white/10 bg-vikiSurface shadow-2xl">
+      <div class="flex items-center justify-between border-b border-white/[0.08] px-5 py-3.5">
+        <h2 class="text-base font-bold text-white">Importar / Actualizar info (Wikipedia / Lista)</h2>
+        <button id="closeImportModal" class="rounded-lg p-1.5 text-zinc-400 transition hover:bg-white/10 hover:text-white">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="space-y-3 p-5">
+        <p class="text-xs leading-relaxed text-zinc-400">
+          Pega aquí filas separadas por tabulador (<code>Ep	Título	Invitados</code>), enlaces de <code>ok.ru/video/...</code> o un JSON para actualizar episodios sin perder tu progreso.
+        </p>
+        <textarea id="bulkPasteInput" rows="7" placeholder="715	Las vacaciones desesperadas en el pueblo	Park Sung-woong, Yoon Kyung-ho" class="w-full rounded-lg border border-white/10 bg-vikiBg p-3 text-xs text-white placeholder-zinc-600 outline-none focus:border-vikiBlue"></textarea>
+        <div class="flex justify-end gap-2 pt-1">
+          <button id="cancelImportBtn" class="rounded-lg border border-white/15 px-4 py-2 text-xs font-semibold text-zinc-300 transition hover:bg-white/10">Cancelar</button>
+          <button id="processImportBtn" class="rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-blue-500">Procesar e importar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TMDB Auto-Images Modal -->
+  <div id="tmdbModal" class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm">
+    <div class="modal-panel w-full max-w-md overflow-hidden rounded-xl border border-white/10 bg-vikiSurface shadow-2xl">
+      <div class="flex items-center justify-between border-b border-white/[0.08] px-5 py-3.5">
+        <h2 class="text-base font-bold text-white">Auto-imágenes (TMDB)</h2>
+        <button id="closeTmdbModal" class="rounded-lg p-1.5 text-zinc-400 transition hover:bg-white/10 hover:text-white">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="space-y-4 p-5">
+        <p class="text-xs leading-relaxed text-zinc-400">
+          Pega tu <strong>Clave de la API (v3)</strong> de TMDB para descargar automáticamente los fotogramas reales y fechas de emisión de los episodios de Running Man.
+        </p>
+        <div>
+          <label for="tmdbKeyInput" class="mb-1 block text-[11px] font-medium text-zinc-400">API Key (v3)</label>
+          <input id="tmdbKeyInput" type="text" placeholder="Ej. a1b2c3d4e5f6..." class="w-full rounded-lg border border-white/10 bg-vikiBg px-3 py-2 text-xs text-white placeholder-zinc-600 outline-none focus:border-emerald-500" />
+        </div>
+        <div id="tmdbStatusMsg" class="hidden rounded-lg border border-white/10 bg-vikiBg p-2.5 text-[11px] text-zinc-300"></div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button id="cancelTmdbBtn" class="rounded-lg border border-white/15 px-4 py-2 text-xs font-semibold text-zinc-300 transition hover:bg-white/10">Cancelar</button>
+          <button id="syncTmdbBtn" class="rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-emerald-500">Descargar imágenes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden"></div>
+
+  <!-- Firebase Auth & Private Cloud Modal -->
+  <div id="authModal" class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm">
+    <div class="modal-panel w-full max-w-md overflow-hidden rounded-xl border border-white/10 bg-vikiSurface shadow-2xl">
+      <div class="flex items-center justify-between border-b border-white/[0.08] px-5 py-3.5">
+        <h2 class="text-base font-bold text-white">Nube privada (Sincronización)</h2>
+        <button id="closeAuthModal" class="rounded-lg p-1.5 text-zinc-400 transition hover:bg-white/10 hover:text-white">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="space-y-4 p-5">
+        <p id="authStateDesc" class="text-xs leading-relaxed text-zinc-400">
+          Sesión iniciada. Todos tus cambios se guardan en la nube privada.
+        </p>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" id="authLogoutBtn" class="rounded-lg border border-rose-500/30 bg-rose-500/10 px-4 py-2 text-xs font-semibold text-rose-300 transition hover:bg-rose-500/20">Cerrar sesión</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase SDK (Modular v11) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBtabNBXwAeOTGNhOLnfFaoD--yXmw17x8",
+      authDomain: "runningcap-42024.firebaseapp.com",
+      projectId: "runningcap-42024",
+      storageBucket: "runningcap-42024.firebasestorage.app",
+      messagingSenderId: "604076765531",
+      appId: "1:604076765531:web:94523af79681dfe2602a7e",
+      measurementId: "G-2J1DGQHBRY"
+    };
+
+    const fbApp = initializeApp(firebaseConfig);
+    const fbAuth = getAuth(fbApp);
+    const fbDb = getFirestore(fbApp);
+    let currentUser = null;
+    let syncTimer = null;
+
+    const lockScreen = document.getElementById('lockScreen');
+    const appShell = document.getElementById('appShell');
+    const lockLoginForm = document.getElementById('lockLoginForm');
+    const lockEmailInput = document.getElementById('lockEmailInput');
+    const lockPassInput = document.getElementById('lockPassInput');
+    const lockErrorMsg = document.getElementById('lockErrorMsg');
+    const lockSubmitBtn = document.getElementById('lockSubmitBtn');
+
+    const authModal = document.getElementById('authModal');
+    const authBtnLabel = document.getElementById('authBtnLabel');
+    const authStateDesc = document.getElementById('authStateDesc');
+    const authLogoutBtn = document.getElementById('authLogoutBtn');
+
+    document.getElementById('openAuthBtn').addEventListener('click', () => authModal.classList.add('open'));
+    document.getElementById('closeAuthModal').addEventListener('click', () => authModal.classList.remove('open'));
+    authModal.addEventListener('click', e => {
+      if (e.target.id === 'authModal') authModal.classList.remove('open');
+    });
+
+    async function loadFromCloud(uid) {
+      if (!fbDb || !uid) return;
+      try {
+        const ref = doc(fbDb, 'users', uid, 'runningMan', 'state');
+        const snap = await getDoc(ref);
+        if (snap.exists()) {
+          const cloudData = snap.data();
+          if (cloudData && cloudData.progress) {
+            window.__applyCloudState(cloudData);
+            window.__showToast('¡Progreso sincronizado desde la nube!', 'emerald');
+          }
+        } else {
+          await saveToCloudNow();
+        }
+      } catch (err) {
+        window.__showToast('Error leyendo de la nube: ' + err.message, 'rose');
+      }
+    }
+
+    async function saveToCloudNow() {
+      if (!fbDb || !currentUser) return;
+      try {
+        const ref = doc(fbDb, 'users', currentUser.uid, 'runningMan', 'state');
+        const payload = window.__getLocalStateForCloud();
+        await setDoc(ref, {
+          ...payload,
+          updatedAt: new Date().toISOString()
+        });
+      } catch (err) {
+        console.warn('Error guardando en la nube:', err);
+      }
+    }
+
+    window.__scheduleCloudSave = function () {
+      if (!currentUser || !fbDb) return;
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(saveToCloudNow, 1000);
+    };
+
+    onAuthStateChanged(fbAuth, async (user) => {
+      currentUser = user;
+      if (user) {
+        lockScreen.classList.add('hidden');
+        appShell.classList.remove('hidden');
+        authBtnLabel.textContent = 'Conectado';
+        authStateDesc.textContent = `Sesión iniciada como ${user.email}. Todos tus cambios se guardan en la nube privada.`;
+        await loadFromCloud(user.uid);
+      } else {
+        appShell.classList.add('hidden');
+        lockScreen.classList.remove('hidden');
+        authBtnLabel.textContent = 'Nube privada';
+      }
+    });
+
+    lockLoginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      lockErrorMsg.classList.add('hidden');
+      lockSubmitBtn.disabled = true;
+      lockSubmitBtn.textContent = 'Entrando...';
+      try {
+        await signInWithEmailAndPassword(fbAuth, lockEmailInput.value.trim(), lockPassInput.value);
+        lockPassInput.value = '';
+        window.__showToast('Sesión iniciada correctamente.', 'emerald');
+      } catch (err) {
+        lockErrorMsg.textContent = 'Correo o contraseña incorrectos.';
+        lockErrorMsg.classList.remove('hidden');
+      } finally {
+        lockSubmitBtn.disabled = false;
+        lockSubmitBtn.textContent = 'Entrar';
+      }
+    });
+
+    authLogoutBtn.addEventListener('click', async () => {
+      await signOut(fbAuth);
+      authModal.classList.remove('open');
+      window.__showToast('Sesión cerrada.');
+    });
+  </script>
+
+  <script>
+    const BASE_EPISODES = [
+      { ep: 715, id: "7420202781383", titleEs: "Las vacaciones desesperadas en el pueblo", guests: "Park Sung-woong, Yoon Kyung-ho" },
+      { ep: 716, id: "7439388052167", titleEs: "Runningpic Nacional", guests: "Kim Ha-yun, Kim Min-jong, Oh Sang-uk, Park Hye-jeong, Park Sang-won" },
+      { ep: 717, id: "7458675428039", titleEs: "Día feliz de dados", guests: "Joo Hyun-young, Kim Ah-young" },
+      { ep: 718, id: "7477488978631", titleEs: "Suyu-ri Atrapa la Suerte", guests: "Sin invitados" },
+      { ep: 719, id: "7498263235271", titleEs: "La desafortunada salida familiar", guests: "Hong Jin-ho, Keum Sae-rok" },
+      { ep: 720, id: "7521732528839", titleEs: "El código exacto", guests: "Jonathan Yiombi, Kwon Eun-bi" },
+      { ep: 721, id: "7552216140487", titleEs: "¡Prueba tu suerte! Campamento con el Sr. Barril", guests: "Haewon (Nmixx), Kim Dong-jun (ZE:A)" },
+      { ep: 722, id: "7589741988551", titleEs: "Líder del callejón", guests: "Sin invitados" },
+      { ep: 723, id: "7650220575431", titleEs: "Mantenedor indomable", guests: "Sin invitados" },
+      { ep: 724, id: "7675791411911", titleEs: "Clan jerárquico", guests: "Lee Yoo-mi, Woo Do-hwan" },
+      { ep: 725, id: "7745936362183", titleEs: "Solo dinero para mí", guests: "Kim Ah-young, Lee Min-hyuk, Seo Eun-kwang (BtoB)" },
+      { ep: 726, id: "7874241235655", titleEs: "Mira cómo me crees", guests: "Hong Kyung, Kim Min-ju, Roh Yoon-seo" },
+      { ep: 727, id: "8058403556039", titleEs: "La elección de delegado que sobreestima tu habilidad (feat. Picnic de otoño)", guests: "Kim Dong-jun (ZE:A), Rami, Rora (Babymonster)" },
+      { ep: 728, id: "8213569538759", titleEs: "Decisión de confiar", guests: "Joo Hyun-young" },
+      { ep: 729, id: "8381285272263", titleEs: "Un viaje al extranjero tan íntimo", guests: "Sin invitados" },
+      { ep: 730, id: "8563147541191", titleEs: "Elige sabiamente entre par e impar", guests: "Dahyun (Twice), Kyuhyun (Super Junior)" },
+      { ep: 731, id: "8739208891079", titleEs: "La invitación no sale según lo planeado", guests: "Sin invitados" },
+      { ep: 732, id: "8845368363719", titleEs: "Fiesta de fin de año Cool Running", guests: "Sin invitados" },
+      { ep: 733, id: "8874408217287", titleEs: "Episodio 733", guests: "Por completar" },
+      { ep: 734, id: "8936888404679", titleEs: "Episodio 734", guests: "Por completar" },
+      { ep: 735, id: "8966188436167", titleEs: "Episodio 735", guests: "Por completar" },
+      { ep: 736, id: "8991471635143", titleEs: "Fuego amigo, no lo siento", guests: "Choi Daniel, Jeon So-min, Kim Ha-yun, Park Hye-jeong" },
+      { ep: 737, id: "9013142424263", titleEs: "La proporción bendita de los dioses Parte 3", guests: "Sin invitados" },
+      { ep: 738, id: "9037457001159", titleEs: "El que ríe en el paraíso", guests: "Kyuhyun (Super Junior), Lee Seok-hoon (SG Wannabe), Park Eun-tae" },
+      { ep: 739, id: "9060853615303", titleEs: "La caótica vida de los esclavos", guests: "Sin invitados" },
+      { ep: 740, id: "9086511549127", titleEs: "La familia que no se va", guests: "Joo Jong-hyuk, Kim Si-eun" },
+      { ep: 741, id: "9108942883527", titleEs: "SOS El código de limpieza: Héroes de guardia", guests: "Sin invitados" },
+      { ep: 742, id: "9130866969287", titleEs: "Consumo de amor", guests: "Choi Daniel, Kim Ah-young" },
+      { ep: 743, id: "9158185716423", titleEs: "Campeonato de Respaldo Running 2025", guests: "Heo Kyung-hwan, Jang Seong-woo, Park Ji-won" },
+      { ep: 744, id: "9182807526087", titleEs: "Subiendo el aviso de clasificación de TV", guests: "Sin invitados" },
+      { ep: 745, id: "9203126700743", titleEs: "Recarga después del trabajo", guests: "Hong Eun-chae, Sakura (Le Sserafim)" },
+      { ep: 746, id: "9223643400903", titleEs: "Cómo un imogi se convierte en dragón", guests: "Kim Ji-yeon, Yook Sung-jae (BtoB)" },
+      { ep: 747, id: "9244939324103", titleEs: "Dijo que somos nueva familia", guests: "Sin invitados" },
+      { ep: 748, id: "9266472291015", titleEs: "Determinación para conducir", guests: "Sin invitados" },
+      { ep: 749, id: "9290694855367", titleEs: "Crónicas de comerciantes: Hay que ganar para vivir", guests: "Sin invitados" },
+      { ep: 750, id: "9313057311431", titleEs: "Un buen día para estar soltero", guests: "Kai (Exo), Kim Ah-young" },
+      { ep: 751, id: "9339080346311", titleEs: "Cuanto más disparas, más éxito tienes", guests: "Sin invitados" },
+      { ep: 752, id: "9361473866439", titleEs: "Marcando territorio de asesinos", guests: "Son Ho-jun, Yoo Seung-ho" },
+      { ep: 753, id: "9406529080007", titleEs: "La familia Running perspicaz", guests: "Miyeon, Soyeon (I-dle)" },
+      { ep: 754, id: "9461218478791", titleEs: "Votemos por la primavera", guests: "Lee Seung-hyub (N.Flying), Park Ji-hu" },
+      { ep: 755, id: "9461637188295", titleEs: "Viajes por carretera tal como se dibujan", guests: "Sin invitados" },
+      { ep: 756, id: "9466980534983", titleEs: "Veteranos en la ciudad", guests: "Kim Ah-young" },
+      { ep: 757, id: "9484737252039", titleEs: "La última competencia de los Vengadores Cabeza Vacía", guests: "Sin invitados" },
+      { ep: 758, id: "9504309250759", titleEs: "El desayuno milagroso", guests: "Sin invitados" },
+      { ep: 759, id: "9522002004679", titleEs: "Thriller de vacaciones escalofriantes", guests: "Ahyeon, Asa (Babymonster), Joo Hyun-young" },
+      { ep: 760, id: "9540092103367", titleEs: "De vuelta a 2010", guests: "Eunhyuk, Kyuhyun, Leeteuk (Super Junior)" },
+      { ep: 761, id: "9558519384775", titleEs: "Los apostadores divisores", guests: "Miyeon (I-dle)" },
+      { ep: 762, id: "9577046805191", titleEs: "Feliz Día Ye-eun", guests: "Kim Ha-neul, Lee Jun-young, Nam Woo-hyun (Infinite)" },
+      { ep: 763, id: "9596130560711", titleEs: "La batalla de ruleta de la lealtad débil", guests: "Kim Ha-neul, Lee Jun-young, Nam Woo-hyun (Infinite)" },
+      { ep: 764, id: "9618339334855", titleEs: "Tour de habitaciones Goblin diurno 2025", guests: "Sin invitados" },
+      { ep: 765, id: "9638749670087", titleEs: "Entre fracasos y obras maestras", guests: "Seo Jang-hoon, Shin Gi-ru, Shindong (Super Junior)" },
+      { ep: 766, id: "9665680902855", titleEs: "Victoria de premios de la Universidad Deportiva Running", guests: "Kim Ha-yun, Kim Min-jong" },
+      { ep: 767, id: "9690434112199", titleEs: "¡Más gastas, más suerte! La cita de la suerte ataca", guests: "Jang Dong-yoon, Kim Ah-young" },
+      { ep: 768, id: "9714659691207", titleEs: "El ataque del luchador del premio y castigo del tiempo", guests: "Sin invitados" },
+      { ep: 769, id: "9738952510151", titleEs: "Sigue recto según respondas", guests: "Sin invitados" },
+      { ep: 770, id: "9765987551943", titleEs: "Aguantando la risa, delegación de felicitaciones", guests: "Cha Tae-hyun" },
+      { ep: 771, id: "9794443020999", titleEs: "Señor, ese salario va para el CEO", guests: "Jooheon (Monsta X), Kwon Eun-bi" },
+      { ep: 772, id: "9823363402439", titleEs: "Los cultivos del rey", guests: "Jun Hyun-moo, Jung Seung-hwan" },
+      { ep: 773, id: "9852790246087", titleEs: "Un mundo donde solo sobrevive el promedio", guests: "Bang Hyo-rin, Byun Yo-han, Kim Kang-woo, Yang Se-jong" },
+      { ep: 774, id: "9895169624775", titleEs: "El que lo encuentra se lo queda, cazadores de oro", guests: "Jeon So-min, Yang Se-hyung" },
+      { ep: 775, id: "9939830311623", titleEs: "Equipo de fotografía time-lapse", guests: "Jonathan Yiombi" },
+      { ep: 776, id: "9992404208327", titleEs: "Palabras clave semanales de Running Man", guests: "Sin invitados" },
+      { ep: 777, id: "10040487578311", titleEs: "¡Cuando nos reunimos, todo está bien! Club literario de otoño", guests: "Kim Byung-chul, Miyeon (I-dle), Sunmi" },
+      { ep: 778, id: "10145804126919", titleEs: "Abandono dinamita", guests: "Ahn Eun-jin, Kim Mu-jun" },
+      { ep: 779, id: "10207219026631", titleEs: "¿No es esto lo auténtico?", guests: "Heo Kyung-hwan" },
+      { ep: 780, id: "10304256740039", titleEs: "¿No es esto lo auténtico? 2", guests: "Heo Kyung-hwan" },
+      { ep: 781, id: "10424127720135", titleEs: "Los nuevos miembros problemáticos", guests: "Kang Hoon" },
+      { ep: 782, id: "10539474619079", titleEs: "Que te llegue como regalo de Navidad", guests: "Sin invitados" },
+      { ep: 783, id: "10678027684551", titleEs: "La liquidación de fin de año", guests: "Sin invitados" },
+      { ep: 784, id: "10805700201159", titleEs: "Sigue al caballo, completa el bingo", guests: "Sin invitados (Sooyoung de Girls' Generation - aparición especial)" },
+      { ep: 785, id: "10925004098247", titleEs: "Cazadores del maletín de oro: Gold Me More", guests: "Apink (Jung Eun-ji, Kim Nam-joo, Oh Ha-young, Park Cho-rong, Yoon Bo-mi)" },
+      { ep: 786, id: "11073129286343", titleEs: "El afortunado día OT 2026", guests: "Kwon Eun-bi" },
+      { ep: 787, id: "11230021749447", titleEs: "Desde hoy soy un zorro de nueve colas pero...", guests: "Kim Hye-yoon, Lomon" },
+      { ep: 788, id: "11389967338183", titleEs: "Supervivencia del aviso de clasificación de TV", guests: "Sin invitados (Cha Tae-hyun - aparición especial)" },
+      { ep: 789, id: "11559012993735", titleEs: "El juego del dos", guests: "Hong Jin-ho, Mimi (Oh My Girl)" },
+      { ep: 790, id: "11747507899079", titleEs: "Soy el protagonista hasta el Año Nuevo Lunar", guests: "Kyuhyun (Super Junior), Roy Kim" },
+      { ep: 791, id: "11952052374215", titleEs: "El Gran Jee-tsby", guests: "Sin invitados" },
+      { ep: 792, id: "12149056277191", titleEs: "Asociación de tahúres: El regreso de los apostadores 2026", guests: "Sin invitados" },
+      { ep: 793, id: "12372321831623", titleEs: "Empresa Run and Fun: Gira la ruleta", guests: "Sin invitados" },
+      { ep: 794, id: "12571913882311", titleEs: "Recargar energías en primavera es cuestión de velocidad", guests: "Choi Min-jeong, Lee Jeong-min, Lee June-seo, Noh Do-hee, Shin Dong-min" },
+      { ep: 795, id: "12797551905479", titleEs: "Agencia de detectives: Encuentra la pieza genuina", guests: "Park Shin-yang, Lee Chang-sub (BTOB), Sung Si-kyung" },
+      { ep: 796, id: "13057436289735", titleEs: "Probablemente querrás un bocado", guests: "Park Shin-yang, Lee Chang-sub (BTOB), Sung Si-kyung" },
+      { ep: 797, id: "13329679715015", titleEs: "Guerra de jefes: La escalera del destino", guests: "Jung Soo-jung (f(x)), Jung Woo, Shin Seung-ho" },
+      { ep: 798, id: "13628006664903", titleEs: "El arte de apostar: El nacimiento de un apostador", guests: "Hwasa (Mamamoo), Young K (Day6)" },
+      { ep: 799, id: "13927078234823", titleEs: "Running Days: Nombre en clave R", guests: "Park Eun-tae, Shin Sung-rok, Yoo Jun-sang" },
+      { ep: 800, id: "14227044174535", titleEs: "Carrera de acumulación infinita con el destino (Especial Ep. 800)", guests: "Sin invitados" },
+      { ep: 801, id: "14418227628743", titleEs: "Sé diferente para caminar por el camino de flores", guests: "I.O.I (Chung Ha, Jeon Somi)" },
+      { ep: 802, id: "14563195292359", titleEs: "Ladrón de oro: Abre la bóveda", guests: "Chae Won-bin, Kim Min-seok, Yoo Hee-kwan" },
+      { ep: 803, id: "14692458040007", titleEs: "Pago secreto", guests: "Gong Myung" },
+      { ep: 804, id: "14826874079943", titleEs: "¿Por qué Running Man es así?", guests: "Ahn Jae-hyun, Kang So-ra" },
+      { ep: 805, id: "14965223066311", titleEs: "Lo demostraré con mi rostro", guests: "Lee Joo-bin" },
+      { ep: 806, id: "15091208555207", titleEs: "Dinero en solitario arriba", guests: "Jeon So-min, Kim Kyung-nam" },
+      { ep: 807, id: "15216882158279", titleEs: "Una visita rápida a tu lugar", guests: "Kim Dong-hyun, Mimi (Oh My Girl)" },
+      { ep: 808, id: "15337375599303", titleEs: "Vacaciones de verano de Running Man", guests: "Sin invitados" },
+      { ep: 809, id: "15451874921159", titleEs: "El invaluable nuevo mundo", guests: "Hwang Kwang-hee (ZE:A), Lee Se-hee" },
+      { ep: 810, id: "15561229732551", titleEs: "Una gran suerte viene hacia mí", guests: "I-dle (Minnie, Miyeon)" },
+      { ep: 811, id: "15658952690375", titleEs: "Sosteniendo el borde del recuerdo nostálgico", guests: "Jo Hye-ryun, Song Eun-i" },
+      { ep: 812, id: "15748433578695", titleEs: "Yaho fuera al trabajo", guests: "Sin invitados" },
+      { ep: 813, id: "15837759605447", titleEs: "Objetivo: El empleado favorito", guests: "Cha Woo-min, Kang Hoon, Kim Hye-jun" },
+      { ep: 814, id: "15926090336967", titleEs: "Chaebol encubierto vs. Detectives", guests: "Ahn Bo-hyun, Jung Eun-chae, Kang Sang-jun, Kim Shin-bi" },
+      { ep: 815, id: "16012573608647", titleEs: "Vamos todos a caminar por Jongno", guests: "Hong Jin-ho, Kim Ji-yu" },
+      { ep: 816, id: "16097034177223", titleEs: "Vacaciones sorpresa en el calor sofocante", guests: "Jung Eun-ji (Apink), Kim Ji-eun, Lee Joo-yeon" },
+      { ep: 817, id: "16182270167751", titleEs: "¡Sé fuerte, jefe Kang!", guests: "Sin invitados (Lee Se-hyun - aparición especial)" },
+      { ep: 818, id: "16266558180039", titleEs: "¿Lo tomas o lo dejas?", guests: "Kim Won-hun, Kwon Eun-bi" }
+    ];
+
+    const STORAGE_KEY = 'running_man_vault_viki_v3';
+
+    const FRAME_GRADIENTS = [
+      'linear-gradient(135deg, #1b2430 0%, #0d1117 100%)',
+      'linear-gradient(135deg, #231f2e 0%, #101016 100%)',
+      'linear-gradient(135deg, #1d2b2b 0%, #0d1414 100%)',
+      'linear-gradient(135deg, #2b2121 0%, #140f0f 100%)',
+      'linear-gradient(135deg, #1f2633 0%, #0f131a 100%)'
+    ];
+
+    let state = {
+      progress: {},
+      extraEpisodes: [],
+      autoMark: true
+    };
+    let activeYearFilter = 'todos';
+    let activeRangeKey = 'todos';
+    let activeStatusFilter = 'todos';
+    let activeModalEp = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = {
+            progress: parsed.progress || {},
+            extraEpisodes: Array.isArray(parsed.extraEpisodes) ? parsed.extraEpisodes : [],
+            autoMark: parsed.autoMark !== false
+          };
+        }
+      } catch {}
+
+      if (window.location.hash && window.location.hash.startsWith('#data=')) {
+        try {
+          const encoded = window.location.hash.slice(6);
+          const decoded = JSON.parse(decodeURIComponent(escape(atob(encoded))));
+          if (decoded && decoded.p) {
+            state.progress = { ...state.progress, ...decoded.p };
+          }
+          if (decoded && Array.isArray(decoded.e)) {
+            decoded.e.forEach(item => {
+              const idx = state.extraEpisodes.findIndex(x => x.ep === item.ep);
+              if (idx >= 0) state.extraEpisodes[idx] = item;
+              else state.extraEpisodes.push(item);
+            });
+          }
+          saveState();
+          showToast('¡Progreso cargado desde el enlace compartido!', 'emerald');
+        } catch {
+          showToast('El enlace compartido no es válido.', 'rose');
+        }
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {
+        showToast('Espacio de almacenamiento lleno.', 'amber');
+      }
+      if (typeof window.__scheduleCloudSave === 'function') {
+        window.__scheduleCloudSave();
+      }
+    }
+
+    window.__showToast = showToast;
+    window.__getLocalStateForCloud = function () {
+      const cleanProgress = {};
+      for (const [k, v] of Object.entries(state.progress)) {
+        cleanProgress[k] = {
+          ...v,
+          thumb: v.thumb && v.thumb.startsWith('data:') ? '' : v.thumb
+        };
+      }
+      return {
+        progress: cleanProgress,
+        extraEpisodes: state.extraEpisodes,
+        autoMark: state.autoMark !== false
+      };
+    };
+    window.__applyCloudState = function (cloudData) {
+      state = {
+        progress: { ...state.progress, ...(cloudData.progress || {}) },
+        extraEpisodes: Array.isArray(cloudData.extraEpisodes) ? cloudData.extraEpisodes : state.extraEpisodes,
+        autoMark: cloudData.autoMark !== false
+      };
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {}
+      if (autoMarkToggleEl) autoMarkToggleEl.checked = state.autoMark !== false;
+      render();
+    };
+
+    function getAllEpisodes() {
+      const map = new Map();
+      BASE_EPISODES.forEach(item => map.set(item.ep, item));
+      state.extraEpisodes.forEach(item => {
+        if (item && item.ep) {
+          const existing = map.get(item.ep) || {};
+          map.set(item.ep, { ...existing, ...item });
+        }
+      });
+      return Array.from(map.values()).sort((a, b) => a.ep - b.ep);
+    }
+
+    function getMeta(epNum) {
+      const base = BASE_EPISODES.find(x => x.ep === epNum) || {};
+      const saved = state.progress[epNum] || {};
+      return {
+        status: saved.status || 'pendiente',
+        title: saved.title !== undefined && saved.title !== '' ? saved.title : (base.titleEs || ''),
+        guests: saved.guests !== undefined && saved.guests !== '' ? saved.guests : (base.guests || ''),
+        date: saved.date || '',
+        notes: saved.notes || '',
+        thumb: saved.thumb || ''
+      };
+    }
+
+    function getEpisodeYear(epNum, meta) {
+      if (meta && meta.date) {
+        const match = String(meta.date).match(/(20\d{2})/);
+        if (match) return match[1];
+      }
+      if (epNum <= 732) return '2024';
+      if (epNum <= 783) return '2025';
+      return '2026';
+    }
+
+    function updateMeta(epNum, patch) {
+      state.progress[epNum] = { ...getMeta(epNum), ...patch };
+      saveState();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function buildRanges(episodes, size = 20) {
+      const ranges = [];
+      if (!episodes.length) return ranges;
+      for (let i = 0; i < episodes.length; i += size) {
+        const chunk = episodes.slice(i, i + size);
+        const start = chunk[0].ep;
+        const end = chunk[chunk.length - 1].ep;
+        ranges.push({
+          key: `${start}-${end}`,
+          label: `${start}-${end}`,
+          start,
+          end
+        });
+      }
+      return ranges;
+    }
+
+    let toastTimer = null;
+    function showToast(msg, color = 'blue') {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = 'toast-anim fixed bottom-6 left-1/2 z-[60] rounded-full border px-4 py-2 text-xs font-semibold shadow-2xl backdrop-blur-md';
+      if (color === 'emerald') el.classList.add('border-emerald-500/40', 'bg-emerald-950/95', 'text-emerald-200');
+      else if (color === 'rose') el.classList.add('border-rose-500/40', 'bg-rose-950/95', 'text-rose-200');
+      else if (color === 'amber') el.classList.add('border-amber-500/40', 'bg-amber-950/95', 'text-amber-200');
+      else el.classList.add('border-white/15', 'bg-zinc-900/95', 'text-white');
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 3000);
+    }
+
+    function copyText(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        return true;
+      } catch {
+        document.body.removeChild(ta);
+        return false;
+      }
+    }
+
+    function getStatusInfo(status) {
+      switch (status) {
+        case 'visto':
+          return { label: 'Visto', cls: 'bg-emerald-500/90 text-white' };
+        case 'mitad':
+          return { label: 'A mitad', cls: 'bg-amber-500/90 text-black' };
+        case 'abandonado':
+          return { label: 'Abandonado', cls: 'bg-rose-500/90 text-white' };
+        default:
+          return { label: 'Pendiente', cls: 'bg-black/55 text-zinc-200 border border-white/15' };
+      }
+    }
+
+    function render() {
+      const allEpisodes = getAllEpisodes();
+      const yearsSet = new Set();
+      allEpisodes.forEach(item => yearsSet.add(getEpisodeYear(item.ep, getMeta(item.ep))));
+      const years = Array.from(yearsSet).sort();
+
+      const yearTabsEl = document.getElementById('yearTabs');
+      yearTabsEl.innerHTML = [
+        `<button data-year="todos" class="year-tab rounded-full border px-3.5 py-1 text-xs font-semibold transition ${
+          activeYearFilter === 'todos' ? 'border-vikiBlue bg-vikiBlue text-white' : 'border-white/10 bg-vikiSurface text-zinc-300 hover:bg-white/10 hover:text-white'
+        }">Todos los años</button>`,
+        ...years.map(y => `
+          <button data-year="${y}" class="year-tab rounded-full border px-3.5 py-1 text-xs font-semibold transition ${
+            activeYearFilter === y ? 'border-vikiBlue bg-vikiBlue text-white' : 'border-white/10 bg-vikiSurface text-zinc-300 hover:bg-white/10 hover:text-white'
+          }">${y}</button>
+        `)
+      ].join('');
+
+      document.querySelectorAll('.year-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeYearFilter = btn.dataset.year;
+          activeRangeKey = 'todos';
+          render();
+        });
+      });
+
+      const yearFiltered = activeYearFilter === 'todos'
+        ? allEpisodes
+        : allEpisodes.filter(item => getEpisodeYear(item.ep, getMeta(item.ep)) === activeYearFilter);
+
+      const ranges = buildRanges(yearFiltered);
+
+      if (activeRangeKey !== 'todos' && !ranges.some(r => r.key === activeRangeKey)) {
+        activeRangeKey = ranges[0] ? ranges[0].key : 'todos';
+      }
+
+      const watchedCount = allEpisodes.filter(e => getMeta(e.ep).status === 'visto').length;
+      const pct = allEpisodes.length ? Math.round((watchedCount / allEpisodes.length) * 100) : 0;
+      document.getElementById('progressSummaryPill').textContent = `${watchedCount} vistos (${pct}%)`;
+
+      const tabsEl = document.getElementById('rangeTabs');
+      const allTab = `<button data-range="todos" class="range-tab rounded-full px-4 py-1.5 text-sm font-semibold transition ${
+        activeRangeKey === 'todos' ? 'bg-white text-black' : 'text-zinc-300 hover:bg-white/10 hover:text-white'
+      }">Todos</button>`;
+      const rangeTabsHtml = ranges.map(r => `
+        <button data-range="${r.key}" class="range-tab rounded-full px-4 py-1.5 text-sm font-semibold transition ${
+          activeRangeKey === r.key ? 'bg-white text-black' : 'text-zinc-300 hover:bg-white/10 hover:text-white'
+        }">${r.label}</button>
+      `).join('');
+      tabsEl.innerHTML = rangeTabsHtml + allTab;
+
+      document.querySelectorAll('.range-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeRangeKey = btn.dataset.range;
+          render();
+        });
+      });
+
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const isSearching = q.length > 0;
+
+      const filtered = yearFiltered.filter(item => {
+        const meta = getMeta(item.ep);
+        if (activeStatusFilter !== 'todos' && meta.status !== activeStatusFilter) return false;
+
+        if (isSearching) {
+          const hay = `ep ${item.ep} e${item.ep} ${item.ep} ${meta.title || ''} ${meta.guests || ''} ${meta.notes || ''}`.toLowerCase();
+          return hay.includes(q);
+        }
+
+        if (activeRangeKey !== 'todos') {
+          const rangeObj = ranges.find(r => r.key === activeRangeKey);
+          if (rangeObj && (item.ep < rangeObj.start || item.ep > rangeObj.end)) return false;
+        }
+        return true;
+      });
+
+      const countText = isSearching || activeStatusFilter !== 'todos' || activeRangeKey !== 'todos' || activeYearFilter !== 'todos'
+        ? `${filtered.length} episodio${filtered.length === 1 ? '' : 's'}`
+        : `${allEpisodes.length} episodios`;
+      document.getElementById('episodeCountTitle').textContent = countText;
+
+      const grid = document.getElementById('episodesGrid');
+      const emptyState = document.getElementById('emptyState');
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+      emptyState.classList.add('hidden');
+
+      grid.innerHTML = filtered.map(item => {
+        const meta = getMeta(item.ep);
+        const st = getStatusInfo(meta.status);
+        const bgGrad = FRAME_GRADIENTS[item.ep % FRAME_GRADIENTS.length];
+        const hasThumb = meta.thumb && meta.thumb.trim().length > 0;
+
+        return `
+          <article
+            data-open-ep="${item.ep}"
+            class="viki-card st-${meta.status} group flex cursor-pointer flex-col overflow-hidden rounded-lg border bg-vikiCard select-none"
+          >
+            <div class="relative aspect-video w-full overflow-hidden bg-black">
+              ${
+                hasThumb
+                  ? `<img src="${escapeHtml(meta.thumb)}" alt="Ep ${item.ep}" class="card-bg-img absolute inset-0 h-full w-full object-cover" onerror="this.style.display='none'" />`
+                  : `<div class="card-bg-img absolute inset-0" style="background: ${bgGrad};">
+                       <div class="absolute inset-0 bg-[radial-gradient(circle_at_75%_25%,rgba(15,121,244,0.16),transparent_55%)]"></div>
+                       <div class="absolute right-4 top-1/2 -translate-y-1/2 text-[68px] font-black tracking-tighter text-white/[0.04]">${item.ep}</div>
+                     </div>`
+              }
+
+              <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-black/20"></div>
+
+              <span class="absolute right-2.5 top-2.5 z-10 rounded px-2 py-0.5 text-[10px] font-bold tracking-wide backdrop-blur-sm ${st.cls}">
+                ${st.label}
+              </span>
+
+              <div class="hover-overlay absolute inset-0 z-10 flex flex-col items-center justify-center bg-black/50 p-4 text-center backdrop-blur-[2px]">
+                <span class="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-black shadow-lg">
+                  <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                  Ver episodio
+                </span>
+              </div>
+
+              <div class="pointer-events-none absolute bottom-2 left-3 z-10">
+                <span class="text-xl font-bold tracking-tight text-white/95 drop-shadow-md">Ep ${item.ep}</span>
+              </div>
+            </div>
+
+            <div class="flex flex-1 flex-col gap-1 p-3">
+              <h3 class="line-clamp-1 text-xs font-bold text-white" title="${escapeHtml(meta.title || '')}">
+                ${escapeHtml(meta.title || 'Episodio ' + item.ep)}
+              </h3>
+              <p class="line-clamp-2 text-[11px] leading-snug text-zinc-400" title="${escapeHtml(meta.guests || 'Sin invitados')}">
+                <span class="font-semibold text-zinc-300">Invitados:</span> ${escapeHtml(meta.guests || 'Sin invitados')}
+              </p>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      document.querySelectorAll('[data-open-ep]').forEach(card => {
+        card.addEventListener('click', () => openVideoModal(Number(card.dataset.openEp)));
+      });
+    }
+
+    function openVideoModal(epNum) {
+      const epObj = getAllEpisodes().find(e => e.ep === epNum);
+      if (!epObj) return;
+      activeModalEp = epNum;
+
+      if (state.autoMark && getMeta(epNum).status === 'pendiente') {
+        updateMeta(epNum, { status: 'visto' });
+        showToast(`Ep ${epNum} marcado como Visto`, 'emerald');
+      }
+
+      const meta = getMeta(epNum);
+      document.getElementById('modalEpTitle').textContent = `Ep ${epNum}${meta.title ? ' — ' + meta.title : ''}`;
+      document.getElementById('modalEpSub').textContent = `OK.RU ID: ${epObj.id}${meta.date ? ' • ' + meta.date : ''}`;
+      document.getElementById('modalExternalLink').href = `https://ok.ru/video/${epObj.id}`;
+      document.getElementById('modalVideoIframe').src = `https://ok.ru/videoembed/${epObj.id}`;
+
+      document.getElementById('modalTitleInput').value = meta.title || '';
+      document.getElementById('modalDateInput').value = meta.date || '';
+      document.getElementById('modalGuestsInput').value = meta.guests || '';
+      document.getElementById('modalNotesInput').value = meta.notes || '';
+      document.getElementById('modalThumbInput').value = meta.thumb && !meta.thumb.startsWith('data:') ? meta.thumb : '';
+
+      highlightModalStatus(meta.status);
+      document.getElementById('videoModal').classList.add('open');
+      document.body.classList.add('overflow-hidden');
+    }
+
+    function closeVideoModal() {
+      document.getElementById('videoModal').classList.remove('open');
+      document.getElementById('modalVideoIframe').src = '';
+      document.body.classList.remove('overflow-hidden');
+      activeModalEp = null;
+      render();
+    }
+
+    function highlightModalStatus(status) {
+      document.querySelectorAll('.modal-status-btn').forEach(btn => {
+        if (btn.dataset.status === status) {
+          btn.classList.add('bg-white/20', 'text-white', 'ring-1', 'ring-white/40');
+        } else {
+          btn.classList.remove('bg-white/20', 'text-white', 'ring-1', 'ring-white/40');
+        }
+      });
+    }
+
+    document.getElementById('closeVideoModal').addEventListener('click', closeVideoModal);
+    document.getElementById('videoModal').addEventListener('click', e => {
+      if (e.target.id === 'videoModal') closeVideoModal();
+    });
+
+    document.querySelectorAll('.modal-status-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (!activeModalEp) return;
+        const st = btn.dataset.status;
+        updateMeta(activeModalEp, { status: st });
+        highlightModalStatus(st);
+        showToast(`Ep ${activeModalEp} → ${btn.textContent}`, st === 'visto' ? 'emerald' : 'blue');
+      });
+    });
+
+    ['modalTitleInput', 'modalDateInput', 'modalGuestsInput', 'modalNotesInput'].forEach(id => {
+      document.getElementById(id).addEventListener('input', () => {
+        if (!activeModalEp) return;
+        const title = document.getElementById('modalTitleInput').value.trim();
+        const date = document.getElementById('modalDateInput').value.trim();
+        const guests = document.getElementById('modalGuestsInput').value.trim();
+        const notes = document.getElementById('modalNotesInput').value.trim();
+        updateMeta(activeModalEp, { title, date, guests, notes });
+        document.getElementById('modalEpTitle').textContent = `Ep ${activeModalEp}${title ? ' — ' + title : ''}`;
+      });
+    });
+
+    document.getElementById('modalThumbInput').addEventListener('input', e => {
+      if (!activeModalEp) return;
+      updateMeta(activeModalEp, { thumb: e.target.value.trim() });
+    });
+
+    document.getElementById('modalThumbFile').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file || !activeModalEp) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        updateMeta(activeModalEp, { thumb: reader.result });
+        document.getElementById('modalThumbInput').value = '';
+        showToast(`Miniatura cargada para Ep ${activeModalEp}`, 'emerald');
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('clearThumbBtn').addEventListener('click', () => {
+      if (!activeModalEp) return;
+      updateMeta(activeModalEp, { thumb: '' });
+      document.getElementById('modalThumbInput').value = '';
+      showToast('Miniatura restaurada.');
+    });
+
+    document.getElementById('searchInput').addEventListener('input', render);
+    document.getElementById('statusFilterSelect').addEventListener('change', e => {
+      activeStatusFilter = e.target.value;
+      render();
+    });
+    document.getElementById('clearFiltersBtn').addEventListener('click', () => {
+      document.getElementById('searchInput').value = '';
+      activeStatusFilter = 'todos';
+      document.getElementById('statusFilterSelect').value = 'todos';
+      activeYearFilter = 'todos';
+      activeRangeKey = 'todos';
+      render();
+    });
+
+    const autoMarkToggleEl = document.getElementById('autoMarkToggle');
+    if (autoMarkToggleEl) {
+      autoMarkToggleEl.addEventListener('change', e => {
+        state.autoMark = e.target.checked;
+        saveState();
+        showToast(state.autoMark ? 'Auto-visto activado' : 'Auto-visto desactivado');
+      });
+    }
+
+    document.getElementById('shareProgressBtn').addEventListener('click', () => {
+      const cleanProgress = {};
+      for (const [k, v] of Object.entries(state.progress)) {
+        cleanProgress[k] = { ...v, thumb: v.thumb && v.thumb.startsWith('data:') ? '' : v.thumb };
+      }
+      const payload = { p: cleanProgress, e: state.extraEpisodes };
+      const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+      const shareUrl = `${window.location.origin}${window.location.pathname}#data=${encoded}`;
+      if (copyText(shareUrl)) showToast('¡Enlace de progreso copiado al portapapeles!', 'emerald');
+      else showToast('No se pudo copiar automáticamente.', 'amber');
+    });
+
+    const importModal = document.getElementById('importModal');
+    document.getElementById('openImportBtn').addEventListener('click', () => importModal.classList.add('open'));
+    document.getElementById('closeImportModal').addEventListener('click', () => importModal.classList.remove('open'));
+    document.getElementById('cancelImportBtn').addEventListener('click', () => importModal.classList.remove('open'));
+    importModal.addEventListener('click', e => {
+      if (e.target.id === 'importModal') importModal.classList.remove('open');
+    });
+
+    document.getElementById('processImportBtn').addEventListener('click', () => {
+      const raw = document.getElementById('bulkPasteInput').value.trim();
+      if (!raw) return;
+
+      let updated = 0;
+
+      if (raw.startsWith('[') || raw.startsWith('{')) {
+        try {
+          const arr = Array.isArray(JSON.parse(raw)) ? JSON.parse(raw) : [JSON.parse(raw)];
+          arr.forEach(item => {
+            const ep = Number(item.ep);
+            if (!ep) return;
+            if (item.id) {
+              const idx = state.extraEpisodes.findIndex(x => x.ep === ep);
+              if (idx >= 0) state.extraEpisodes[idx].id = String(item.id);
+              else state.extraEpisodes.push({ ep, id: String(item.id) });
+            }
+            const patch = {};
+            if (item.title) patch.title = String(item.title);
+            if (item.guests) patch.guests = String(item.guests);
+            if (item.date) patch.date = String(item.date);
+            if (item.thumb) patch.thumb = String(item.thumb);
+            if (item.status) patch.status = String(item.status);
+            updateMeta(ep, patch);
+            updated++;
+          });
+        } catch {
+          showToast('JSON inválido.', 'rose');
+          return;
+        }
+      } else {
+        raw.split(/\r?\n/).forEach(line => {
+          const epMatch = line.match(/\bE?(\d{3,4})\b/i);
+          if (!epMatch) return;
+          const ep = Number(epMatch[1]);
+          if (ep < 1 || ep > 9999) return;
+
+          const urlMatch = line.match(/ok\.ru\/video\/(\d+)/i);
+          if (urlMatch) {
+            const idx = state.extraEpisodes.findIndex(x => x.ep === ep);
+            if (idx >= 0) state.extraEpisodes[idx].id = urlMatch[1];
+            else state.extraEpisodes.push({ ep, id: urlMatch[1] });
+            updated++;
+            return;
+          }
+
+          const parts = line.split('\t').map(s => s.trim()).filter(Boolean);
+          if (parts.length >= 2) {
+            const patch = {};
+            const rest = parts.slice(1);
+            if (rest[0]) patch.title = rest[0];
+            if (rest[1]) patch.guests = rest[1];
+            const img = rest.find(p => /^https?:\/\/.+\.(jpg|jpeg|png|webp|gif)/i.test(p));
+            if (img) patch.thumb = img;
+            updateMeta(ep, patch);
+            updated++;
+          }
+        });
+      }
+
+      if (updated > 0) {
+        saveState();
+        render();
+        document.getElementById('bulkPasteInput').value = '';
+        importModal.classList.remove('open');
+        showToast(`¡${updated} episodios actualizados!`, 'emerald');
+      } else {
+        showToast('No se detectaron filas válidas.', 'amber');
+      }
+    });
+
+    document.getElementById('exportJsonBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `running-man-progreso-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Respaldo JSON descargado.', 'emerald');
+    });
+
+    document.getElementById('importJsonInput').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          state = { ...state, ...JSON.parse(reader.result) };
+          saveState();
+          if (autoMarkToggleEl) autoMarkToggleEl.checked = state.autoMark !== false;
+          render();
+          showToast('Respaldo JSON restaurado.', 'emerald');
+        } catch {
+          showToast('Archivo JSON inválido.', 'rose');
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById('resetProgressBtn').addEventListener('click', () => {
+      state.progress = {};
+      saveState();
+      render();
+      showToast('Progreso reiniciado.', 'rose');
+    });
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        if (document.getElementById('videoModal').classList.contains('open')) closeVideoModal();
+        if (importModal.classList.contains('open')) importModal.classList.remove('open');
+        if (tmdbModal.classList.contains('open')) tmdbModal.classList.remove('open');
+      }
+    });
+
+    const tmdbModal = document.getElementById('tmdbModal');
+    const tmdbStatusMsg = document.getElementById('tmdbStatusMsg');
+    const tmdbKeyInput = document.getElementById('tmdbKeyInput');
+    const TMDB_KEY_STORAGE = 'rm_tmdb_api_key';
+
+    try {
+      const savedKey = localStorage.getItem(TMDB_KEY_STORAGE);
+      if (savedKey) tmdbKeyInput.value = savedKey;
+    } catch {}
+
+    document.getElementById('openTmdbBtn').addEventListener('click', () => tmdbModal.classList.add('open'));
+    document.getElementById('closeTmdbModal').addEventListener('click', () => tmdbModal.classList.remove('open'));
+    document.getElementById('cancelTmdbBtn').addEventListener('click', () => tmdbModal.classList.remove('open'));
+    tmdbModal.addEventListener('click', e => {
+      if (e.target.id === 'tmdbModal') tmdbModal.classList.remove('open');
+    });
+
+    document.getElementById('syncTmdbBtn').addEventListener('click', async () => {
+      const key = tmdbKeyInput.value.trim();
+      if (!key) {
+        showToast('Ingresa tu API Key de TMDB.', 'amber');
+        return;
+      }
+      try { localStorage.setItem(TMDB_KEY_STORAGE, key); } catch {}
+
+      const btn = document.getElementById('syncTmdbBtn');
+      btn.disabled = true;
+      btn.textContent = 'Sincronizando...';
+      tmdbStatusMsg.classList.remove('hidden');
+      tmdbStatusMsg.textContent = 'Consultando TMDB (Running Man)...';
+
+      try {
+        const showRes = await fetch(`https://api.themoviedb.org/3/tv/33238?api_key=${encodeURIComponent(key)}&language=es-ES`);
+        if (!showRes.ok) throw new Error('API Key inválida o sin acceso.');
+        const showData = await showRes.json();
+        const seasons = Array.isArray(showData.seasons)
+          ? showData.seasons.filter(s => s.season_number >= 1).map(s => s.season_number)
+          : [1];
+
+        let updated = 0;
+
+        for (const sNum of seasons) {
+          tmdbStatusMsg.textContent = `Revisando temporada ${sNum} en TMDB...`;
+          const res = await fetch(`https://api.themoviedb.org/3/tv/33238/season/${sNum}?api_key=${encodeURIComponent(key)}&language=es-ES`);
+          if (!res.ok) continue;
+          const data = await res.json();
+          const episodes = Array.isArray(data.episodes) ? data.episodes : [];
+
+          episodes.forEach(ep => {
+            const num = Number(ep.episode_number);
+            if (num >= 715 && num <= 850) {
+              const patch = {};
+              if (ep.still_path) patch.thumb = `https://image.tmdb.org/t/p/w500${ep.still_path}`;
+              if (ep.air_date) patch.date = ep.air_date;
+              if (Object.keys(patch).length > 0) {
+                updateMeta(num, patch);
+                updated++;
+              }
+            }
+          });
+        }
+
+        saveState();
+        render();
+        tmdbStatusMsg.textContent = `¡Listo! Se cargaron imágenes reales para ${updated} episodios desde TMDB.`;
+        showToast(`¡${updated} carátulas cargadas desde TMDB!`, 'emerald');
+      } catch (err) {
+        tmdbStatusMsg.textContent = `Error: ${err.message}`;
+        showToast('No se pudo conectar con TMDB.', 'rose');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Descargar imágenes';
+      }
+    });
+
+    // Init
+    loadState();
+    if (autoMarkToggleEl) autoMarkToggleEl.checked = state.autoMark !== false;
+    render();
+
+    // Cargar automáticamente episodios nuevos generados por GitHub Actions (episodes_auto.json)
+    fetch('./episodes_auto.json', { cache: 'no-store' })
+      .then(res => res.ok ? res.json() : [])
+      .then(autoList => {
+        if (!Array.isArray(autoList) || autoList.length === 0) return;
+        let added = 0;
+        autoList.forEach(item => {
+          const ep = Number(item.ep);
+          if (!ep || !item.id) return;
+          const existsBase = BASE_EPISODES.some(b => b.ep === ep);
+          const existsExtra = state.extraEpisodes.some(x => x.ep === ep);
+          if (!existsBase && !existsExtra) {
+            state.extraEpisodes.push({
+              ep,
+              id: String(item.id),
+              titleEs: item.titleEs || `Episodio ${ep}`,
+              guests: item.guests || 'Por completar'
+            });
+            added++;
+          }
+        });
+        if (added > 0) {
+          saveState();
+          render();
+          showToast(`¡${added} episodios nuevos agregados automáticamente!`, 'emerald');
+        }
+      })
+      .catch(() => {
+        // Si episodes_auto.json aún no existe, continúa normal sin errores
+      });
+  </script>
+</body>
+</html>
