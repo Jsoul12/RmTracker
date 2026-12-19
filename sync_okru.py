@@ -9,8 +9,8 @@ import re
 from playwright.sync_api import sync_playwright
 
 PROFILE_URL = "https://ok.ru/profile/591857113543/video"
-SEARCH_URL = "https://ok.ru/video/search?q=RM%20E8"
 OUTPUT_FILE = "episodes_auto.json"
+MAX_VIDEOS_TO_OPEN = 15
 
 # Expresión regular para detectar "RM E830", "Running Man 819", etc.
 EP_REGEX = re.compile(r"\b(?:rm|running\s*man)\s*e?(\d{3,4})\b", re.IGNORECASE)
@@ -35,7 +35,7 @@ def main():
 
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
-        page = browser.new_page(
+        context = browser.new_context(
             user_agent=(
                 "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
                 "AppleWebKit/537.36 (KHTML, like Gecko) "
@@ -43,6 +43,19 @@ def main():
             ),
             locale="es-ES",
         )
+
+        # Si hay cookies guardadas en GitHub Secrets (OKRU_COOKIES_JSON), las cargamos
+        cookies_raw = os.environ.get("OKRU_COOKIES_JSON", "").strip()
+        if cookies_raw:
+            try:
+                cookies = json.loads(cookies_raw)
+                if isinstance(cookies, list):
+                    context.add_cookies(cookies)
+                    print(f"Cookies cargadas: {len(cookies)}")
+            except Exception as exc:
+                print(f"No se pudieron cargar cookies: {exc}")
+
+        page = context.new_page()
         page.goto(PROFILE_URL, wait_until="domcontentloaded", timeout=45000)
         page.wait_for_timeout(4000)
 
@@ -50,13 +63,6 @@ def main():
         for _ in range(5):
             page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
             page.wait_for_timeout(2000)
-
-        # También buscar en el buscador de OK.RU los episodios recientes "RM E8xx"
-        page.goto(SEARCH_URL, wait_until="domcontentloaded", timeout=45000)
-        page.wait_for_timeout(4000)
-        for _ in range(3):
-            page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
-            page.wait_for_timeout(1500)
 
         links = page.eval_on_selector_all(
             'a[href*="/video/"]',
@@ -83,6 +89,7 @@ def main():
         print(f"Título de la página: {page_title}")
         print(f"Enlaces /video/ cargados con Playwright: {len(links)}")
         seen_ids = set()
+        opened_count = 0
         for item in links:
             href = item.get("href", "")
             text = item.get("text", "")
@@ -96,6 +103,9 @@ def main():
 
             # Si el texto de la tarjeta no trae "RM / Running Man", abrir el video para leer su título real
             if not EP_REGEX.search(text):
+                if opened_count >= MAX_VIDEOS_TO_OPEN:
+                    continue
+                opened_count += 1
                 try:
                     page.goto(f"https://ok.ru/video/{vid}", wait_until="domcontentloaded", timeout=25000)
                     page.wait_for_timeout(2000)
@@ -140,4 +150,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-   
