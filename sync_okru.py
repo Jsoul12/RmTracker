@@ -10,7 +10,7 @@ from playwright.sync_api import sync_playwright
 
 PROFILE_URL = "https://ok.ru/profile/591857113543/video"
 OUTPUT_FILE = "episodes_auto.json"
-MAX_VIDEOS_TO_OPEN = 15
+MAX_VIDEOS_TO_OPEN = 200
 
 # Expresión regular para detectar "RM E830", "Running Man 819", etc.
 EP_REGEX = re.compile(r"\b(?:rm|running\s*man)\s*e?(\d{3,4})\b", re.IGNORECASE)
@@ -79,7 +79,7 @@ def main():
         page.wait_for_timeout(4000)
 
         # Hacer scroll hacia abajo para que carguen más videos del perfil
-        for _ in range(5):
+        for _ in range(10):
             page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
             page.wait_for_timeout(2000)
 
@@ -107,6 +107,7 @@ def main():
 
         print(f"Título de la página: {page_title}")
         print(f"Enlaces /video/ cargados con Playwright: {len(links)}")
+        existing_ids = {str(item.get("id")) for item in existing.values()}
         seen_ids = set()
         opened_count = 0
         for item in links:
@@ -116,7 +117,7 @@ def main():
             if not id_match:
                 continue
             vid = id_match.group(1)
-            if vid in seen_ids:
+            if vid in seen_ids or vid in existing_ids:
                 continue
             seen_ids.add(vid)
 
