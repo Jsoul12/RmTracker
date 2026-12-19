@@ -9,6 +9,7 @@ import re
 from playwright.sync_api import sync_playwright
 
 PROFILE_URL = "https://ok.ru/profile/591857113543/video"
+SEARCH_URL = "https://ok.ru/video/search?q=RM%20E8"
 OUTPUT_FILE = "episodes_auto.json"
 
 # Expresión regular para detectar "RM E830", "Running Man 819", etc.
@@ -49,6 +50,13 @@ def main():
         for _ in range(5):
             page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
             page.wait_for_timeout(2000)
+
+        # También buscar en el buscador de OK.RU los episodios recientes "RM E8xx"
+        page.goto(SEARCH_URL, wait_until="domcontentloaded", timeout=45000)
+        page.wait_for_timeout(4000)
+        for _ in range(3):
+            page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
+            page.wait_for_timeout(1500)
 
         links = page.eval_on_selector_all(
             'a[href*="/video/"]',
