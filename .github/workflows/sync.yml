@@ -13,6 +13,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+      - run: |
+          pip install playwright
+          playwright install chromium
       - run: python sync_okru.py
       - run: |
           git config user.name "github-actions"
