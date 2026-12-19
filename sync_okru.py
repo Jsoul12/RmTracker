@@ -53,8 +53,17 @@ def main():
         links = page.eval_on_selector_all(
             'a[href*="/video/"]',
             """els => els.map(a => {
-                const parentText = (a.parentElement && a.parentElement.innerText) || '';
-                const text = (a.innerText || a.title || a.getAttribute('aria-label') || parentText || '').replace(/\\s+/g, ' ').trim();
+                // Buscar el texto en el contenedor de la tarjeta (subiendo hasta 4 niveles)
+                let cardText = '';
+                let node = a;
+                for (let i = 0; i < 4 && node; i++) {
+                    const t = (node.innerText || '').replace(/\\s+/g, ' ').trim();
+                    if (t && t.length > cardText.length && t.length < 300) {
+                        cardText = t;
+                    }
+                    node = node.parentElement;
+                }
+                const text = (a.title || a.getAttribute('aria-label') || cardText || a.innerText || '').replace(/\\s+/g, ' ').trim();
                 return {
                     href: a.getAttribute('href') || '',
                     text: text
@@ -62,20 +71,42 @@ def main():
             })"""
         )
         page_title = page.title()
+
+        print(f"Título de la página: {page_title}")
+        print(f"Enlaces /video/ cargados con Playwright: {len(links)}")
+        seen_ids = set()
+        for item in links:
+            href = item.get("href", "")
+            text = item.get("text", "")
+            id_match = VIDEO_ID_REGEX.search(href)
+            if not id_match:
+                continue
+            vid = id_match.group(1)
+            if vid in seen_ids:
+                continue
+            seen_ids.add(vid)
+
+            # Si el texto de la tarjeta no trae "RM / Running Man", abrir el video para leer su título real
+            if not EP_REGEX.search(text):
+                try:
+                    page.goto(f"https://ok.ru/video/{vid}", wait_until="domcontentloaded", timeout=25000)
+                    page.wait_for_timeout(2000)
+                    real_title = page.evaluate(
+                        """() => {
+                            const h1 = document.querySelector('h1.vp-layer-info_h, h1');
+                            return h1 ? h1.innerText.trim() : document.title;
+                        }"""
+                    )
+                    print(f"  [video {vid}] título real leído: {real_title!r}")
+                    text = real_title
+                except Exception as exc:
+                    print(f"  [video {vid}] no se pudo abrir: {exc}")
+            else:
+                print(f"  [video {vid}] texto en tarjeta: {text!r}")
+
+            candidates.append((vid, text))
+
         browser.close()
-
-    print(f"Título de la página: {page_title}")
-    print(f"Enlaces /video/ cargados con Playwright: {len(links)}")
-    for i, item in enumerate(links[:15]):
-        print(f"  [{i+1}] {item.get('href')} | texto: {item.get('text')!r}")
-
-    for item in links:
-        href = item.get("href", "")
-        text = item.get("text", "")
-        id_match = VIDEO_ID_REGEX.search(href)
-        if not id_match or not text:
-            continue
-        candidates.append((id_match.group(1), text))
 
     found = 0
     for video_id, title in candidates:
