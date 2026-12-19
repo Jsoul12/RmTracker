@@ -1386,20 +1386,118 @@
               ep,
               id: String(item.id),
               titleEs: item.titleEs || `Episodio ${ep}`,
-              guests: item.guests || 'Por completar'
+              guests: item.guests || 'Por completar',
+              date: item.date || ''
             });
             added++;
+          } else if (existsExtra) {
+            const target = state.extraEpisodes.find(x => x.ep === ep);
+            if (target) {
+              if ((!target.titleEs || target.titleEs === `Episodio ${ep}`) && item.titleEs) target.titleEs = item.titleEs;
+              if ((!target.guests || target.guests === 'Por completar') && item.guests) target.guests = item.guests;
+              if (!target.date && item.date) target.date = item.date;
+            }
+          }
+          if (item.date && !getMeta(ep).date) {
+            updateMeta(ep, { date: item.date });
           }
         });
         if (added > 0) {
           saveState();
           render();
-          showToast(`¡${added} episodios nuevos agregados automáticamente!`, 'emerald');
         }
+        autoFillFromWikipedia();
       })
       .catch(() => {
-        // Si episodes_auto.json aún no existe, continúa normal sin errores
+        autoFillFromWikipedia();
       });
+
+    // Autocompleta título (traducido al español), invitados y fecha desde la API pública de Wikipedia
+    async function translateToSpanish(text) {
+      if (!text || text.length < 2) return text;
+      try {
+        const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=en|es`;
+        const res = await fetch(url);
+        if (!res.ok) return text;
+        const data = await res.json();
+        const translated = data?.responseData?.translatedText;
+        return translated ? translated.trim() : text;
+      } catch {
+        return text;
+      }
+    }
+
+    async function autoFillFromWikipedia() {
+      const all = getAllEpisodes();
+      const pending = all.filter(item => {
+        const m = getMeta(item.ep);
+        return !m.title || m.title === `Episodio ${item.ep}` || !m.guests || m.guests === 'Por completar' || !m.date;
+      });
+      if (pending.length === 0) return;
+
+      const pages = [
+        'List of Running Man episodes (2025)',
+        'List of Running Man episodes (2026)'
+      ];
+      const wikiMeta = {};
+      const clean = (str) => String(str || '').replace(/\[[^\]]*\]/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+
+      for (const page of pages) {
+        try {
+          const url = `https://en.wikipedia.org/w/api.php?action=parse&page=${encodeURIComponent(page)}&prop=text&format=json&origin=*`;
+          const res = await fetch(url);
+          if (!res.ok) continue;
+          const data = await res.json();
+          const html = data?.parse?.text?.['*'];
+          if (!html) continue;
+
+          const doc = new DOMParser().parseFromString(html, 'text/html');
+          doc.querySelectorAll('tr').forEach(tr => {
+            const cells = tr.querySelectorAll('th, td');
+            if (cells.length < 3) return;
+            const epMatch = clean(cells[0].textContent).match(/^(\d{3,4})\b/);
+            if (!epMatch) return;
+            const epNum = Number(epMatch[1]);
+            if (epNum < 715 || wikiMeta[epNum]) return;
+
+            let dateVal = '';
+            for (let i = 1; i < Math.min(4, cells.length); i++) {
+              const dm = clean(cells[i].textContent).match(/(20\d{2}-\d{2}-\d{2})/);
+              if (dm) { dateVal = dm[1]; break; }
+            }
+            const titleVal = clean(cells[2].textContent);
+            let guestsVal = cells[3] ? clean(cells[3].textContent) : '';
+            if (!guestsVal || ['none', 'n/a', '—', '-'].includes(guestsVal.toLowerCase())) {
+              guestsVal = 'Sin invitados';
+            }
+            wikiMeta[epNum] = { title: titleVal, guests: guestsVal, date: dateVal };
+          });
+        } catch {}
+      }
+
+      let updated = 0;
+      for (const item of pending) {
+        const w = wikiMeta[item.ep];
+        if (!w) continue;
+        const m = getMeta(item.ep);
+        const patch = {};
+        if ((!m.title || m.title === `Episodio ${item.ep}`) && w.title) {
+          patch.title = await translateToSpanish(w.title);
+        }
+        if ((!m.guests || m.guests === 'Por completar') && w.guests) patch.guests = w.guests;
+        if (!m.date && w.date) patch.date = w.date;
+        if (Object.keys(patch).length > 0) {
+          updateMeta(item.ep, patch);
+          updated++;
+        }
+      }
+
+      if (updated > 0) {
+        saveState();
+        render();
+        showToast(`¡${updated} episodios autocompletados y traducidos con Wikipedia!`, 'emerald');
+      }
+    }
   </script>
 </body>
 </html>
