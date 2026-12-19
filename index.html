@@ -1436,8 +1436,9 @@
       if (pending.length === 0) return;
 
       const pages = [
+        'List of Running Man episodes (2026)',
         'List of Running Man episodes (2025)',
-        'List of Running Man episodes (2026)'
+        'List of Running Man episodes'
       ];
       const wikiMeta = {};
       const clean = (str) => String(str || '').replace(/\[[^\]]*\]/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
@@ -1452,27 +1453,43 @@
           if (!html) continue;
 
           const doc = new DOMParser().parseFromString(html, 'text/html');
-          doc.querySelectorAll('tr').forEach(tr => {
-            const cells = tr.querySelectorAll('th, td');
-            if (cells.length < 3) return;
-            const epMatch = clean(cells[0].textContent).match(/^(\d{3,4})\b/);
-            if (!epMatch) return;
-            const epNum = Number(epMatch[1]);
-            if (epNum < 715 || wikiMeta[epNum]) return;
+          doc.querySelectorAll('table.wikitable').forEach(table => {
+            const headers = Array.from(table.querySelectorAll('tr th')).map(th => clean(th.textContent).toLowerCase());
+            let epIdx = 0, dateIdx = 1, titleIdx = 2, guestsIdx = 3;
+            headers.forEach((h, i) => {
+              if (h.includes('ep')) epIdx = i;
+              else if (h.includes('date') || h.includes('air')) dateIdx = i;
+              else if (h.includes('title') || h.includes('theme')) titleIdx = i;
+              else if (h.includes('guest')) guestsIdx = i;
+            });
 
-            let dateVal = '';
-            for (let i = 1; i < Math.min(4, cells.length); i++) {
-              const dm = clean(cells[i].textContent).match(/(20\d{2}-\d{2}-\d{2})/);
-              if (dm) { dateVal = dm[1]; break; }
-            }
-            const titleVal = clean(cells[2].textContent);
-            let guestsVal = cells[3] ? clean(cells[3].textContent) : '';
-            if (!guestsVal || ['none', 'n/a', '—', '-'].includes(guestsVal.toLowerCase())) {
-              guestsVal = 'Sin invitados';
-            }
-            wikiMeta[epNum] = { title: titleVal, guests: guestsVal, date: dateVal };
+            table.querySelectorAll('tr').forEach(tr => {
+              const cells = tr.querySelectorAll('th, td');
+              if (cells.length < 3) return;
+              const epText = clean((cells[epIdx] || cells[0]).textContent);
+              const epMatch = epText.match(/\b(\d{3,4})\b/);
+              if (!epMatch) return;
+              const epNum = Number(epMatch[1]);
+              if (epNum < 715 || wikiMeta[epNum]) return;
+
+              let dateVal = '';
+              for (let i = 0; i < Math.min(5, cells.length); i++) {
+                const dm = clean(cells[i].textContent).match(/(20\d{2}-\d{2}-\d{2})/);
+                if (dm) { dateVal = dm[1]; break; }
+              }
+              const titleCell = cells[titleIdx] || cells[2];
+              const guestCell = cells[guestsIdx] || cells[3];
+              const titleVal = titleCell ? clean(titleCell.textContent) : '';
+              let guestsVal = guestCell ? clean(guestCell.textContent) : '';
+              if (!guestsVal || ['none', 'n/a', '—', '-'].includes(guestsVal.toLowerCase())) {
+                guestsVal = 'Sin invitados';
+              }
+              wikiMeta[epNum] = { title: titleVal, guests: guestsVal, date: dateVal };
+            });
           });
-        } catch {}
+        } catch (err) {
+          console.warn('Wikipedia fetch error:', page, err);
+        }
       }
 
       let updated = 0;
@@ -1496,6 +1513,8 @@
         saveState();
         render();
         showToast(`¡${updated} episodios autocompletados y traducidos con Wikipedia!`, 'emerald');
+      } else {
+        console.info('Wikipedia no devolvió coincidencias para:', pending.map(p => p.ep));
       }
     }
   </script>
