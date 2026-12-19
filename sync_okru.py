@@ -15,6 +15,8 @@ OUTPUT_FILE = "episodes_auto.json"
 EP_REGEX = re.compile(r"\b(?:rm|running\s*man)\s*e?(\d{3,4})\b", re.IGNORECASE)
 LINK_ATTR_REGEX = re.compile(r'href="[^"]*?/video/(\d+)[^"]*"[^>]*title="([^"]+)"', re.IGNORECASE)
 LINK_TEXT_REGEX = re.compile(r'<a[^>]*href="[^"]*?/video/(\d+)[^"]*"[^>]*>(.*?)</a>', re.IGNORECASE | re.DOTALL)
+JSON_VIDEO_REGEX = re.compile(r'"(?:id|movieId|videoId)"\s*:\s*"?(\d{10,16})"?[^{}]{0,250}"(?:title|name)"\s*:\s*"([^"]+)"', re.IGNORECASE)
+JSON_VIDEO_REV_REGEX = re.compile(r'"(?:title|name)"\s*:\s*"([^"]+)"[^{}]{0,250}"(?:id|movieId|videoId)"\s*:\s*"?(\d{10,16})"?', re.IGNORECASE)
 HTML_TAG_REGEX = re.compile(r"<[^>]+>")
 
 
@@ -67,6 +69,10 @@ def main():
         clean_text = re.sub(r"\s+", " ", clean_text).strip()
         if clean_text:
             candidates.append((video_id, clean_text))
+    for video_id, title in JSON_VIDEO_REGEX.findall(html):
+        candidates.append((video_id, title))
+    for title, video_id in JSON_VIDEO_REV_REGEX.findall(html):
+        candidates.append((video_id, title))
 
     found = 0
     for video_id, title in candidates:
