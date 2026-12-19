@@ -52,14 +52,23 @@ def main():
 
         links = page.eval_on_selector_all(
             'a[href*="/video/"]',
-            """els => els.map(a => ({
-                href: a.getAttribute('href') || '',
-                text: (a.innerText || a.title || '').replace(/\\s+/g, ' ').trim()
-            }))"""
+            """els => els.map(a => {
+                const parentText = (a.parentElement && a.parentElement.innerText) || '';
+                const text = (a.innerText || a.title || a.getAttribute('aria-label') || parentText || '').replace(/\\s+/g, ' ').trim();
+                return {
+                    href: a.getAttribute('href') || '',
+                    text: text
+                };
+            })"""
         )
+        page_title = page.title()
         browser.close()
 
+    print(f"Título de la página: {page_title}")
     print(f"Enlaces /video/ cargados con Playwright: {len(links)}")
+    for i, item in enumerate(links[:15]):
+        print(f"  [{i+1}] {item.get('href')} | texto: {item.get('text')!r}")
+
     for item in links:
         href = item.get("href", "")
         text = item.get("text", "")
