@@ -730,11 +730,12 @@
 
     function getMeta(epNum) {
       const base = BASE_EPISODES.find(x => x.ep === epNum) || {};
+      const extra = state.extraEpisodes.find(x => x.ep === epNum) || {};
       const saved = state.progress[epNum] || {};
       return {
         status: saved.status || 'pendiente',
-        title: saved.title !== undefined && saved.title !== '' ? saved.title : (base.titleEs || ''),
-        guests: saved.guests !== undefined && saved.guests !== '' ? saved.guests : (base.guests || ''),
+        title: saved.title !== undefined && saved.title !== '' ? saved.title : (extra.titleEs || base.titleEs || ''),
+        guests: saved.guests !== undefined && saved.guests !== '' ? saved.guests : (extra.guests || base.guests || ''),
         date: saved.date || '',
         notes: saved.notes || '',
         thumb: saved.thumb || ''
@@ -1279,9 +1280,13 @@
           episodes.forEach(ep => {
             const num = Number(ep.episode_number);
             if (num >= 715 && num <= 850) {
+              const current = getMeta(num);
               const patch = {};
               if (ep.still_path) patch.thumb = `https://image.tmdb.org/t/p/w500${ep.still_path}`;
               if (ep.air_date) patch.date = ep.air_date;
+              if (ep.name && (!current.title || current.title === `Episodio ${num}`)) {
+                patch.title = ep.name;
+              }
               if (Object.keys(patch).length > 0) {
                 updateMeta(num, patch);
                 updated++;
