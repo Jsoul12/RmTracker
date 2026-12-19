@@ -1,40 +1,19 @@
 """
-Script automático para extraer episodios de Running Man desde un perfil de OK.RU
+Script automático con Playwright para extraer episodios de Running Man desde un perfil de OK.RU
 y guardarlos en un archivo JSON (episodes_auto.json) para GitHub Actions.
 """
 
 import json
 import os
 import re
-from urllib.request import Request, urlopen
+from playwright.sync_api import sync_playwright
 
 PROFILE_URL = "https://ok.ru/profile/591857113543/video"
 OUTPUT_FILE = "episodes_auto.json"
 
 # Expresión regular para detectar "RM E830", "Running Man 819", etc.
 EP_REGEX = re.compile(r"\b(?:rm|running\s*man)\s*e?(\d{3,4})\b", re.IGNORECASE)
-LINK_ATTR_REGEX = re.compile(r'href="[^"]*?/video/(\d+)[^"]*"[^>]*title="([^"]+)"', re.IGNORECASE)
-LINK_TEXT_REGEX = re.compile(r'<a[^>]*href="[^"]*?/video/(\d+)[^"]*"[^>]*>(.*?)</a>', re.IGNORECASE | re.DOTALL)
-JSON_VIDEO_REGEX = re.compile(r'"(?:id|movieId|videoId)"\s*:\s*"?(\d{10,16})"?[^{}]{0,250}"(?:title|name)"\s*:\s*"([^"]+)"', re.IGNORECASE)
-JSON_VIDEO_REV_REGEX = re.compile(r'"(?:title|name)"\s*:\s*"([^"]+)"[^{}]{0,250}"(?:id|movieId|videoId)"\s*:\s*"?(\d{10,16})"?', re.IGNORECASE)
-HTML_TAG_REGEX = re.compile(r"<[^>]+>")
-
-
-def fetch_profile_html(url: str) -> str:
-    """Descarga el HTML del perfil de OK.RU simulando un navegador normal."""
-    req = Request(
-        url,
-        headers={
-            "User-Agent": (
-                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-                "AppleWebKit/537.36 (KHTML, like Gecko) "
-                "Chrome/124.0.0.0 Safari/537.36"
-            ),
-            "Accept-Language": "es-ES,es;q=0.9,en;q=0.8",
-        },
-    )
-    with urlopen(req, timeout=20) as resp:
-        return resp.read().decode("utf-8", errors="ignore")
+VIDEO_ID_REGEX = re.compile(r"/video/(\d+)")
 
 
 def load_existing(path: str) -> dict:
@@ -51,28 +30,43 @@ def load_existing(path: str) -> dict:
 
 def main():
     existing = load_existing(OUTPUT_FILE)
-    try:
-        html = fetch_profile_html(PROFILE_URL)
-    except Exception as exc:
-        print(f"No se pudo leer OK.RU: {exc}")
-        return
-
-    print(f"HTML descargado: {len(html)} caracteres.")
-    all_video_ids = re.findall(r"/video/(\d+)", html)
-    print(f"Enlaces /video/ detectados en el HTML crudo: {len(all_video_ids)}")
-
     candidates = []
-    for video_id, title in LINK_ATTR_REGEX.findall(html):
-        candidates.append((video_id, title))
-    for video_id, inner_html in LINK_TEXT_REGEX.findall(html):
-        clean_text = HTML_TAG_REGEX.sub(" ", inner_html)
-        clean_text = re.sub(r"\s+", " ", clean_text).strip()
-        if clean_text:
-            candidates.append((video_id, clean_text))
-    for video_id, title in JSON_VIDEO_REGEX.findall(html):
-        candidates.append((video_id, title))
-    for title, video_id in JSON_VIDEO_REV_REGEX.findall(html):
-        candidates.append((video_id, title))
+
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        page = browser.new_page(
+            user_agent=(
+                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                "AppleWebKit/537.36 (KHTML, like Gecko) "
+                "Chrome/124.0.0.0 Safari/537.36"
+            ),
+            locale="es-ES",
+        )
+        page.goto(PROFILE_URL, wait_until="domcontentloaded", timeout=45000)
+        page.wait_for_timeout(4000)
+
+        # Hacer scroll hacia abajo para que carguen más videos del perfil
+        for _ in range(5):
+            page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
+            page.wait_for_timeout(2000)
+
+        links = page.eval_on_selector_all(
+            'a[href*="/video/"]',
+            """els => els.map(a => ({
+                href: a.getAttribute('href') || '',
+                text: (a.innerText || a.title || '').replace(/\\s+/g, ' ').trim()
+            }))"""
+        )
+        browser.close()
+
+    print(f"Enlaces /video/ cargados con Playwright: {len(links)}")
+    for item in links:
+        href = item.get("href", "")
+        text = item.get("text", "")
+        id_match = VIDEO_ID_REGEX.search(href)
+        if not id_match or not text:
+            continue
+        candidates.append((id_match.group(1), text))
 
     found = 0
     for video_id, title in candidates:
