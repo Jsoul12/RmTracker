@@ -13,7 +13,9 @@ OUTPUT_FILE = "episodes_auto.json"
 
 # Expresión regular para detectar "RM E830", "Running Man 819", etc.
 EP_REGEX = re.compile(r"\b(?:rm|running\s*man)\s*e?(\d{3,4})\b", re.IGNORECASE)
-LINK_REGEX = re.compile(r'href="[^"]*?/video/(\d+)[^"]*"[^>]*title="([^"]+)"', re.IGNORECASE)
+LINK_ATTR_REGEX = re.compile(r'href="[^"]*?/video/(\d+)[^"]*"[^>]*title="([^"]+)"', re.IGNORECASE)
+LINK_TEXT_REGEX = re.compile(r'<a[^>]*href="[^"]*?/video/(\d+)[^"]*"[^>]*>(.*?)</a>', re.IGNORECASE | re.DOTALL)
+HTML_TAG_REGEX = re.compile(r"<[^>]+>")
 
 
 def fetch_profile_html(url: str) -> str:
@@ -53,8 +55,21 @@ def main():
         print(f"No se pudo leer OK.RU: {exc}")
         return
 
+    print(f"HTML descargado: {len(html)} caracteres.")
+    all_video_ids = re.findall(r"/video/(\d+)", html)
+    print(f"Enlaces /video/ detectados en el HTML crudo: {len(all_video_ids)}")
+
+    candidates = []
+    for video_id, title in LINK_ATTR_REGEX.findall(html):
+        candidates.append((video_id, title))
+    for video_id, inner_html in LINK_TEXT_REGEX.findall(html):
+        clean_text = HTML_TAG_REGEX.sub(" ", inner_html)
+        clean_text = re.sub(r"\s+", " ", clean_text).strip()
+        if clean_text:
+            candidates.append((video_id, clean_text))
+
     found = 0
-    for video_id, title in LINK_REGEX.findall(html):
+    for video_id, title in candidates:
         match = EP_REGEX.search(title)
         if not match:
             continue
