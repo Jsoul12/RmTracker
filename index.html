@@ -76,6 +76,31 @@
       animation: rm-bounce 0.65s ease-in-out infinite;
     }
 
+    /* Efectos únicos de click para cada programa en el carrusel */
+    @keyframes showClickRM {
+      0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(245, 230, 37, 0.75); }
+      50% { transform: scale(0.95) rotate(-0.8deg); box-shadow: 0 0 0 18px rgba(45, 104, 178, 0); }
+      100% { transform: scale(1.03); opacity: 0.9; }
+    }
+    @keyframes showClickHDYP {
+      0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.75); }
+      50% { transform: scale(0.95) rotate(0.8deg); box-shadow: 0 0 0 18px rgba(251, 146, 60, 0); }
+      100% { transform: scale(1.03); opacity: 0.9; }
+    }
+    .show-click-rm { animation: showClickRM 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .show-click-hdyp { animation: showClickHDYP 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    /* Tema alternativo para How Do You Play? (Hangout with Yoo) */
+    body.theme-hdyp {
+      background-color: #14080c;
+      background-image:
+        radial-gradient(ellipse 85% 55% at 15% 0%, rgba(244, 63, 94, 0.28), transparent 60%),
+        radial-gradient(ellipse 65% 50% at 88% 5%, rgba(251, 191, 36, 0.16), transparent 55%),
+        radial-gradient(circle at 50% 100%, rgba(249, 115, 22, 0.18), transparent 55%),
+        linear-gradient(to right, rgba(244, 63, 94, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(251, 146, 60, 0.04) 1px, transparent 1px);
+    }
+
     ::-webkit-scrollbar {
       width: 8px;
       height: 8px;
@@ -188,20 +213,56 @@
   <!-- Contenido principal (oculto hasta iniciar sesión) -->
   <div id="appShell" class="mx-auto hidden max-w-[1380px] px-4 py-6 sm:px-6 lg:px-8">
 
+    <!-- Carrusel / Selector de series (aparece después del login) -->
+    <section id="seriesCarousel" class="mb-8 hidden">
+      <div class="mb-5 text-center sm:text-left">
+        <h2 class="font-display text-2xl font-black tracking-tight text-white sm:text-3xl">Elige un programa</h2>
+        <p class="mt-1 text-xs text-zinc-400">Selecciona qué serie quieres ver hoy.</p>
+      </div>
+      <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+        <!-- Tarjeta 1: Running Man -->
+        <button id="selectSeriesRM" type="button" class="group relative flex h-56 flex-col justify-end overflow-hidden rounded-2xl border-2 border-[#2d68b2]/60 bg-gradient-to-br from-[#0e2042] via-[#132f61] to-[#0a162d] p-6 text-left shadow-2xl transition duration-300 hover:-translate-y-1 hover:border-[#f5e625]">
+          <img src="imagen_3.jpg" alt="Running Man" class="absolute inset-0 h-full w-full object-cover opacity-55 transition duration-500 group-hover:scale-105 group-hover:opacity-75" onerror="this.style.display='none'" />
+          <div class="absolute inset-0 bg-gradient-to-t from-[#070d1b] via-[#070d1b]/45 to-transparent"></div>
+          <div class="relative z-10">
+            <span class="mb-1 block text-[11px] font-bold uppercase tracking-widest text-[#f5e625]">SBS • Variedades</span>
+            <h3 class="font-display text-3xl font-black tracking-tight text-white">Running Man</h3>
+            <p class="mt-1 text-xs text-blue-100/90">104+ episodios • E715 en adelante</p>
+          </div>
+        </button>
+
+        <!-- Tarjeta 2: How Do You Play? (Hangout with Yoo) -->
+        <button id="selectSeriesHDYP" type="button" class="group relative flex h-56 flex-col justify-end overflow-hidden rounded-2xl border-2 border-purple-500/50 bg-gradient-to-br from-[#2b1042] via-[#3f1c5e] to-[#1a0a28] p-6 text-left shadow-2xl transition duration-300 hover:-translate-y-1 hover:border-amber-300">
+          <img src="imagen (1).jpg" alt="How Do You Play?" class="absolute inset-0 h-full w-full object-cover opacity-55 transition duration-500 group-hover:scale-105 group-hover:opacity-75" onerror="this.style.display='none'" />
+          <div class="absolute inset-0 bg-gradient-to-t from-[#14080c] via-[#14080c]/45 to-transparent"></div>
+          <div class="relative z-10">
+            <span class="mb-1 block text-[11px] font-bold uppercase tracking-widest text-amber-300">MBC • Hangout with Yoo</span>
+            <h3 class="font-display text-3xl font-black tracking-tight text-white">How Do You Play?</h3>
+            <p class="mt-1 text-xs text-purple-100/90">55 episodios • E290–E344</p>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- Vista principal del programa seleccionado -->
+    <div id="trackerView">
     <!-- Logo principal arriba del todo -->
-    <div class="mb-5 flex items-center justify-center sm:justify-start">
+    <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-[#2d68b2] shadow-[0_0_20px_rgba(45,104,178,0.45)]">
-          <svg class="h-8 w-8 text-[#f5e625]" viewBox="0 0 64 64" fill="currentColor" stroke="#1b4375" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true">
+        <div id="brandIconBox" class="flex h-11 w-11 items-center justify-center rounded-xl bg-[#2d68b2] shadow-[0_0_20px_rgba(45,104,178,0.45)]">
+          <svg id="brandIconSvg" class="h-8 w-8 text-[#f5e625]" viewBox="0 0 64 64" fill="currentColor" stroke="#1b4375" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true">
             <circle cx="41" cy="12" r="5.8" />
             <path d="M47 22l-8-2-10-4c-2-.8-4.2.2-5 2.2l-3 7.5c-.7 1.8.2 3.8 2 4.5s3.8-.2 4.5-2l2-5 4 1.6-6.5 14-9.8 3.2c-2 .7-3 2.8-2.4 4.8.7 2 2.8 3 4.8 2.4l12-4c1.2-.4 2.1-1.3 2.6-2.4l3.3-7 6.8 6.8-2.6 10.2c-.5 2 .7 4 2.7 4.5 2 .5 4-.7 4.5-2.7l3.2-12.5c.3-1.3-.1-2.7-1.1-3.6l-6.2-6.2 3.5-7.6 5.2 2.1c1.8.7 3.9-.2 4.6-2s-.2-3.9-2-4.6z" />
           </svg>
         </div>
         <h1 class="font-display text-3xl font-black tracking-tight sm:text-4xl">
           <span class="text-white">Listado </span>
-          <span class="bg-gradient-to-r from-[#f5e625] via-[#ffe84d] to-[#5ea3f2] bg-clip-text text-transparent drop-shadow-[0_2px_0_rgba(45,104,178,0.65)]">Running Man</span>
+          <span id="brandTitleText" class="bg-gradient-to-r from-[#f5e625] via-[#ffe84d] to-[#5ea3f2] bg-clip-text text-transparent drop-shadow-[0_2px_0_rgba(45,104,178,0.65)]">Running Man</span>
         </h1>
       </div>
+      <button id="switchSeriesBtn" type="button" class="rounded-lg border border-white/15 bg-vikiSurface/80 px-3 py-1.5 text-xs font-semibold text-zinc-200 transition hover:bg-white/10">
+        ⇄ Cambiar programa
+      </button>
     </div>
 
     <!-- Top Viki-Style Header -->
@@ -317,6 +378,7 @@
         </button>
       </div>
     </main>
+    </div>
   </div>
 
   <!-- Video Player & Episode Edit Modal -->
@@ -350,6 +412,19 @@
           <button data-status="mitad" class="modal-status-btn rounded-lg border border-amber-500/20 bg-amber-500/10 px-3 py-1.5 text-xs font-semibold text-amber-300 transition hover:bg-amber-500/20">A mitad</button>
           <button data-status="visto" class="modal-status-btn rounded-lg border border-emerald-500/20 bg-emerald-500/10 px-3 py-1.5 text-xs font-semibold text-emerald-300 transition hover:bg-emerald-500/20">Visto</button>
           <button data-status="abandonado" class="modal-status-btn rounded-lg border border-rose-500/20 bg-rose-500/10 px-3 py-1.5 text-xs font-semibold text-rose-300 transition hover:bg-rose-500/20">Abandonado</button>
+        </div>
+
+        <!-- Alerta de episodio finalizado con botón Siguiente -->
+        <div id="nextEpisodeBanner" class="mb-4 hidden items-center justify-between gap-3 rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-4 py-3">
+          <div class="flex items-center gap-2.5 text-xs font-semibold text-emerald-200">
+            <svg class="h-4 w-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+            <span id="nextEpisodeBannerText">¡Episodio finalizado!</span>
+          </div>
+          <button id="goNextEpisodeBtn" type="button" class="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 px-3.5 py-1.5 text-xs font-bold text-black transition hover:bg-emerald-400">
+            Siguiente episodio →
+          </button>
         </div>
 
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -730,6 +805,65 @@
       { ep: 818, id: "16266558180039", titleEs: "¿Lo tomas o lo dejas?", guests: "Kim Won-hun, Kwon Eun-bi" }
     ];
 
+    const HDYP_EPISODES = [
+      { ep: 290, url: "https://www.patreon.com/posts/hdyouplaye290-137128065", titleEs: "Episodio 290", guests: "Por completar" },
+      { ep: 291, url: "https://www.patreon.com/posts/hdyouplaye291-137130684", titleEs: "Episodio 291", guests: "Por completar" },
+      { ep: 292, url: "https://www.patreon.com/posts/hdyouplaye292-137190207", titleEs: "Episodio 292", guests: "Por completar" },
+      { ep: 293, url: "https://www.patreon.com/posts/hdyouplaye293-137192104", titleEs: "Episodio 293", guests: "Por completar" },
+      { ep: 294, url: "https://www.patreon.com/posts/hdyouplaye294-137193987", titleEs: "Episodio 294", guests: "Por completar" },
+      { ep: 295, url: "https://www.patreon.com/posts/hdyouplaye295-137978881", titleEs: "Episodio 295", guests: "Por completar" },
+      { ep: 296, url: "https://www.patreon.com/posts/hdyouplaye296-138377288", titleEs: "Episodio 296", guests: "Por completar" },
+      { ep: 297, url: "https://www.patreon.com/posts/hdyouplaye297-138897801", titleEs: "Episodio 297", guests: "Por completar" },
+      { ep: 298, url: "https://www.patreon.com/posts/hdyouplaye298-139431463", titleEs: "Episodio 298", guests: "Por completar" },
+      { ep: 299, url: "https://www.patreon.com/posts/hdyouplaye299-139949811", titleEs: "Episodio 299", guests: "Por completar" },
+      { ep: 300, url: "https://www.patreon.com/posts/hdyouplaye300-140611590", titleEs: "Episodio 300", guests: "Por completar" },
+      { ep: 301, url: "https://www.patreon.com/posts/hdyouplaye301-141075412", titleEs: "Episodio 301", guests: "Por completar" },
+      { ep: 302, url: "https://www.patreon.com/posts/hdyouplaye302-141669598", titleEs: "Episodio 302", guests: "Por completar" },
+      { ep: 303, url: "https://www.patreon.com/posts/hdyouplaye303-142191228", titleEs: "Episodio 303", guests: "Por completar" },
+      { ep: 304, url: "https://www.patreon.com/posts/hdyouplaye304-143190468", titleEs: "Episodio 304", guests: "Por completar" },
+      { ep: 305, url: "https://www.patreon.com/posts/hdyouplaye305-144341492", titleEs: "Episodio 305", guests: "Por completar" },
+      { ep: 306, url: "https://www.patreon.com/posts/hdyouplaye306-144853244", titleEs: "Episodio 306", guests: "Por completar" },
+      { ep: 307, url: "https://www.patreon.com/posts/hdyouplaye307-145383832", titleEs: "Episodio 307", guests: "Por completar" },
+      { ep: 308, url: "https://www.patreon.com/posts/hdyouplaye308-146022739", titleEs: "Episodio 308", guests: "Por completar" },
+      { ep: 309, url: "https://www.patreon.com/posts/hdyouplaye309-146463318", titleEs: "Episodio 309", guests: "Por completar" },
+      { ep: 310, url: "https://www.patreon.com/posts/hdyouplaye310-146958883", titleEs: "Episodio 310", guests: "Por completar" },
+      { ep: 311, url: "https://www.patreon.com/posts/hdyouplaye311-147680718", titleEs: "Episodio 311", guests: "Por completar" },
+      { ep: 312, url: "https://www.patreon.com/posts/hdyouplaye312-147919241", titleEs: "Episodio 312", guests: "Por completar" },
+      { ep: 313, url: "https://www.patreon.com/posts/hdyouplaye313-148548734", titleEs: "Episodio 313", guests: "Por completar" },
+      { ep: 314, url: "https://www.patreon.com/posts/hdyouplaye314-149104182", titleEs: "Episodio 314", guests: "Por completar" },
+      { ep: 315, url: "https://www.patreon.com/posts/hdyouplaye315-149628093", titleEs: "Episodio 315", guests: "Por completar" },
+      { ep: 316, url: "https://www.patreon.com/posts/hdyouplaye316-150204079", titleEs: "Episodio 316", guests: "Por completar" },
+      { ep: 317, url: "https://www.patreon.com/posts/hdyouplaye317-150802703", titleEs: "Episodio 317", guests: "Por completar" },
+      { ep: 318, url: "https://www.patreon.com/posts/hdyouplaye318-151340729", titleEs: "Episodio 318", guests: "Por completar" },
+      { ep: 319, url: "https://www.patreon.com/posts/hdyouplaye319-151995965", titleEs: "Episodio 319", guests: "Por completar" },
+      { ep: 320, url: "https://www.patreon.com/posts/hdyouplaye320-153143067", titleEs: "Episodio 320", guests: "Por completar" },
+      { ep: 321, url: "https://www.patreon.com/posts/hdyouplaye321-153674816", titleEs: "Episodio 321", guests: "Por completar" },
+      { ep: 322, url: "https://www.patreon.com/posts/hdyouplaye322-154260264", titleEs: "Episodio 322", guests: "Por completar" },
+      { ep: 323, url: "https://www.patreon.com/posts/hdyouplaye323-154870081", titleEs: "Episodio 323", guests: "Por completar" },
+      { ep: 324, url: "https://www.patreon.com/posts/hdyouplaye324-155463011", titleEs: "Episodio 324", guests: "Por completar" },
+      { ep: 325, url: "https://www.patreon.com/posts/hdyouplaye325-156032204", titleEs: "Episodio 325", guests: "Por completar" },
+      { ep: 326, url: "https://www.patreon.com/posts/hdyouplaye326-156606421", titleEs: "Episodio 326", guests: "Por completar" },
+      { ep: 327, url: "https://www.patreon.com/posts/hdyouplaye327-157270318", titleEs: "Episodio 327", guests: "Por completar" },
+      { ep: 328, url: "https://www.patreon.com/posts/hdyouplaye328-157905049", titleEs: "Episodio 328", guests: "Por completar" },
+      { ep: 329, url: "https://www.patreon.com/posts/hdyouplaye329-158526964", titleEs: "Episodio 329", guests: "Por completar" },
+      { ep: 330, url: "https://www.patreon.com/posts/hdyouplaye330-159068493", titleEs: "Episodio 330", guests: "Por completar" },
+      { ep: 331, url: "https://www.patreon.com/posts/hdyouplaye331-159676861", titleEs: "Episodio 331", guests: "Por completar" },
+      { ep: 332, url: "https://www.patreon.com/SubEsTvKor/posts/hdyouplaye332-160456713", titleEs: "Episodio 332", guests: "Por completar" },
+      { ep: 333, url: "https://www.patreon.com/SubEsTvKor/posts/hdyouplaye333-161019727", titleEs: "Episodio 333", guests: "Por completar" },
+      { ep: 334, url: "https://www.patreon.com/SubEsTvKor/posts/hdyouplaye334-161700001", titleEs: "Episodio 334", guests: "Por completar" },
+      { ep: 335, url: "https://www.patreon.com/SubEsTvKor/posts/hdyouplaye335-162259095", titleEs: "Episodio 335", guests: "Por completar" },
+      { ep: 336, url: "https://www.patreon.com/SubEsTvKor/posts/hdyouplaye336-162923036", titleEs: "Episodio 336", guests: "Por completar" },
+      { ep: 337, url: "https://www.patreon.com/SubEsTvKor/posts/hdyouplaye337-163556433", titleEs: "Episodio 337", guests: "Por completar" },
+      { ep: 338, url: "https://www.patreon.com/SubEsTvKor/posts/hdyouplaye338-164213621", titleEs: "Episodio 338", guests: "Por completar" },
+      { ep: 339, url: "https://www.patreon.com/SubEsTvKor/posts/hdyouplaye339-164907107", titleEs: "Episodio 339", guests: "Por completar" },
+      { ep: 340, url: "https://www.patreon.com/SubEsTvKor/posts/hdyouplaye340-165565170", titleEs: "Episodio 340", guests: "Por completar" },
+      { ep: 341, url: "https://www.patreon.com/SubEsTvKor/posts/hdyouplaye341-166204121", titleEs: "Episodio 341", guests: "Por completar" },
+      { ep: 342, url: "https://www.patreon.com/SubEsTvKor/posts/hdyouplaye342-166848689", titleEs: "Episodio 342", guests: "Por completar" },
+      { ep: 343, url: "https://www.patreon.com/SubEsTvKor/posts/hdyouplaye343-167479197", titleEs: "Episodio 343", guests: "Por completar" },
+      { ep: 344, url: "https://www.patreon.com/SubEsTvKor/posts/hdyouplaye344-168051899", titleEs: "Episodio 344", guests: "Por completar" }
+    ];
+
+    let activeSeries = 'rm'; // 'rm' o 'hdyp'
     const STORAGE_KEY = 'running_man_vault_viki_v3';
 
     const FRAME_GRADIENTS = [
@@ -743,6 +877,7 @@
     let state = {
       progress: {},
       extraEpisodes: [],
+      hdypProgress: {},
       autoMark: true
     };
     let activeYearFilter = 'todos';
@@ -758,6 +893,7 @@
           state = {
             progress: parsed.progress || {},
             extraEpisodes: Array.isArray(parsed.extraEpisodes) ? parsed.extraEpisodes : [],
+            hdypProgress: parsed.hdypProgress || {},
             autoMark: parsed.autoMark !== false
           };
         }
@@ -808,6 +944,7 @@
       return {
         progress: cleanProgress,
         extraEpisodes: state.extraEpisodes,
+        hdypProgress: state.hdypProgress || {},
         autoMark: state.autoMark !== false
       };
     };
@@ -828,6 +965,7 @@
       state = {
         progress: { ...state.progress, ...(cloudData.progress || {}) },
         extraEpisodes: Array.from(mergedMap.values()).sort((a, b) => a.ep - b.ep),
+        hdypProgress: { ...(state.hdypProgress || {}), ...(cloudData.hdypProgress || {}) },
         autoMark: cloudData.autoMark !== false
       };
       try {
@@ -838,6 +976,9 @@
     };
 
     function getAllEpisodes() {
+      if (activeSeries === 'hdyp') {
+        return [...HDYP_EPISODES].sort((a, b) => a.ep - b.ep);
+      }
       const map = new Map();
       BASE_EPISODES.forEach(item => map.set(item.ep, item));
       state.extraEpisodes.forEach(item => {
@@ -850,6 +991,20 @@
     }
 
     function getMeta(epNum) {
+      if (activeSeries === 'hdyp') {
+        const base = HDYP_EPISODES.find(x => x.ep === epNum) || {};
+        const saved = (state.hdypProgress && state.hdypProgress[epNum]) || {};
+        return {
+          status: saved.status || 'pendiente',
+          title: saved.title !== undefined && saved.title !== '' ? saved.title : (base.titleEs || ''),
+          guests: saved.guests !== undefined && saved.guests !== '' ? saved.guests : (base.guests || ''),
+          date: saved.date || '',
+          time: saved.time || '',
+          duration: saved.duration || '',
+          notes: saved.notes || '',
+          thumb: saved.thumb || ''
+        };
+      }
       const base = BASE_EPISODES.find(x => x.ep === epNum) || {};
       const extra = state.extraEpisodes.find(x => x.ep === epNum) || {};
       const saved = state.progress[epNum] || {};
@@ -890,13 +1045,22 @@
         const match = String(meta.date).match(/(20\d{2})/);
         if (match) return match[1];
       }
+      if (activeSeries === 'hdyp') {
+        if (epNum <= 311) return '2025';
+        return '2026';
+      }
       if (epNum <= 732) return '2024';
       if (epNum <= 783) return '2025';
       return '2026';
     }
 
     function updateMeta(epNum, patch) {
-      state.progress[epNum] = { ...getMeta(epNum), ...patch };
+      if (activeSeries === 'hdyp') {
+        if (!state.hdypProgress) state.hdypProgress = {};
+        state.hdypProgress[epNum] = { ...getMeta(epNum), ...patch };
+      } else {
+        state.progress[epNum] = { ...getMeta(epNum), ...patch };
+      }
       saveState();
     }
 
@@ -1136,11 +1300,11 @@
       });
     }
 
-    // Vista previa tipo zoom (TV) tras dejar el ratón 2 segundos sobre un episodio
+    // Vista previa tipo zoom (TV) tras dejar el ratón 1 segundo sobre un episodio
     let tvPreviewTimer = null;
     function scheduleTvPreview(epNum) {
       clearTimeout(tvPreviewTimer);
-      tvPreviewTimer = setTimeout(() => showTvPreview(epNum), 2000);
+      tvPreviewTimer = setTimeout(() => showTvPreview(epNum), 1000);
     }
 
     function showTvPreview(epNum) {
@@ -1207,9 +1371,18 @@
 
       const meta = getMeta(epNum);
       document.getElementById('modalEpTitle').textContent = `Ep ${epNum}${meta.title ? ' — ' + meta.title : ''}`;
-      document.getElementById('modalEpSub').textContent = `OK.RU ID: ${epObj.id}${meta.date ? ' • ' + meta.date : ''}`;
-      document.getElementById('modalExternalLink').href = `https://ok.ru/video/${epObj.id}`;
-      document.getElementById('modalVideoIframe').src = `https://ok.ru/videoembed/${epObj.id}`;
+      if (epObj.url) {
+        document.getElementById('modalEpSub').textContent = `Patreon • ${epObj.url}${meta.date ? ' • ' + meta.date : ''}`;
+        document.getElementById('modalExternalLink').textContent = 'Abrir en Patreon';
+        document.getElementById('modalExternalLink').href = epObj.url;
+        document.getElementById('modalVideoIframe').src = '';
+      } else {
+        document.getElementById('modalEpSub').textContent = `OK.RU ID: ${epObj.id}${meta.date ? ' • ' + meta.date : ''}`;
+        document.getElementById('modalExternalLink').textContent = 'Abrir en OK.RU';
+        document.getElementById('modalExternalLink').href = `https://ok.ru/video/${epObj.id}`;
+        document.getElementById('modalVideoIframe').src = `https://ok.ru/videoembed/${epObj.id}`;
+      }
+      updateNextEpisodeBanner(epNum, meta.status);
 
       document.getElementById('modalTitleInput').value = meta.title || '';
       document.getElementById('modalDateInput').value = meta.date || '';
@@ -1253,306 +1426,105 @@
         const st = btn.dataset.status;
         updateMeta(activeModalEp, { status: st });
         highlightModalStatus(st);
+        updateNextEpisodeBanner(activeModalEp, st);
         showToast(`Ep ${activeModalEp} → ${btn.textContent}`, st === 'visto' ? 'emerald' : 'blue');
       });
     });
 
-    ['modalTitleInput', 'modalDateInput', 'modalTimeInput', 'modalDurationInput', 'modalGuestsInput', 'modalNotesInput'].forEach(id => {
-      document.getElementById(id).addEventListener('input', () => {
-        if (!activeModalEp) return;
-        const title = document.getElementById('modalTitleInput').value.trim();
-        const date = document.getElementById('modalDateInput').value.trim();
-        const time = document.getElementById('modalTimeInput').value.trim();
-        const duration = document.getElementById('modalDurationInput').value.trim();
-        const guests = document.getElementById('modalGuestsInput').value.trim();
-        const notes = document.getElementById('modalNotesInput').value.trim();
-        updateMeta(activeModalEp, { title, date, time, duration, guests, notes });
-        document.getElementById('modalEpTitle').textContent = `Ep ${activeModalEp}${title ? ' — ' + title : ''}`;
-      });
-    });
+    function updateNextEpisodeBanner(epNum, status) {
+      const banner = document.getElementById('nextEpisodeBanner');
+      const bannerText = document.getElementById('nextEpisodeBannerText');
+      const nextBtn = document.getElementById('goNextEpisodeBtn');
+      if (!banner || !nextBtn) return;
 
-    document.getElementById('modalThumbInput').addEventListener('input', e => {
-      if (!activeModalEp) return;
-      updateMeta(activeModalEp, { thumb: e.target.value.trim() });
-    });
-
-    document.getElementById('modalThumbFile').addEventListener('change', e => {
-      const file = e.target.files[0];
-      if (!file || !activeModalEp) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        updateMeta(activeModalEp, { thumb: reader.result });
-        document.getElementById('modalThumbInput').value = '';
-        showToast(`Miniatura cargada para Ep ${activeModalEp}`, 'emerald');
-      };
-      reader.readAsDataURL(file);
-    });
-
-    document.getElementById('clearThumbBtn').addEventListener('click', () => {
-      if (!activeModalEp) return;
-      updateMeta(activeModalEp, { thumb: '' });
-      document.getElementById('modalThumbInput').value = '';
-      showToast('Miniatura restaurada.');
-    });
-
-    document.getElementById('searchInput').addEventListener('input', render);
-    document.getElementById('statusFilterSelect').addEventListener('change', e => {
-      activeStatusFilter = e.target.value;
-      render();
-    });
-    document.getElementById('clearFiltersBtn').addEventListener('click', () => {
-      document.getElementById('searchInput').value = '';
-      activeStatusFilter = 'todos';
-      document.getElementById('statusFilterSelect').value = 'todos';
-      activeYearFilter = 'todos';
-      activeRangeKey = 'todos';
-      render();
-    });
-
-    const autoMarkToggleEl = document.getElementById('autoMarkToggle');
-    if (autoMarkToggleEl) {
-      autoMarkToggleEl.addEventListener('change', e => {
-        state.autoMark = e.target.checked;
-        saveState();
-        showToast(state.autoMark ? 'Auto-visto activado' : 'Auto-visto desactivado');
-      });
-    }
-
-    document.getElementById('shareProgressBtn').addEventListener('click', () => {
-      const cleanProgress = {};
-      for (const [k, v] of Object.entries(state.progress)) {
-        cleanProgress[k] = { ...v, thumb: v.thumb && v.thumb.startsWith('data:') ? '' : v.thumb };
-      }
-      const payload = { p: cleanProgress, e: state.extraEpisodes };
-      const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
-      const shareUrl = `${window.location.origin}${window.location.pathname}#data=${encoded}`;
-      if (copyText(shareUrl)) showToast('¡Enlace de progreso copiado al portapapeles!', 'emerald');
-      else showToast('No se pudo copiar automáticamente.', 'amber');
-    });
-
-    const importModal = document.getElementById('importModal');
-    document.getElementById('openImportBtn').addEventListener('click', () => importModal.classList.add('open'));
-    document.getElementById('closeImportModal').addEventListener('click', () => importModal.classList.remove('open'));
-    document.getElementById('cancelImportBtn').addEventListener('click', () => importModal.classList.remove('open'));
-    importModal.addEventListener('click', e => {
-      if (e.target.id === 'importModal') importModal.classList.remove('open');
-    });
-
-    document.getElementById('processImportBtn').addEventListener('click', () => {
-      const raw = document.getElementById('bulkPasteInput').value.trim();
-      if (!raw) return;
-
-      let updated = 0;
-
-      if (raw.startsWith('[') || raw.startsWith('{')) {
-        try {
-          const arr = Array.isArray(JSON.parse(raw)) ? JSON.parse(raw) : [JSON.parse(raw)];
-          arr.forEach(item => {
-            const ep = Number(item.ep);
-            if (!ep) return;
-            if (item.id) {
-              const idx = state.extraEpisodes.findIndex(x => x.ep === ep);
-              if (idx >= 0) state.extraEpisodes[idx].id = String(item.id);
-              else state.extraEpisodes.push({ ep, id: String(item.id) });
-            }
-            const patch = {};
-            if (item.title) patch.title = String(item.title);
-            if (item.guests) patch.guests = String(item.guests);
-            if (item.date) patch.date = String(item.date);
-            if (item.thumb) patch.thumb = String(item.thumb);
-            if (item.status) patch.status = String(item.status);
-            updateMeta(ep, patch);
-            updated++;
-          });
-        } catch {
-          showToast('JSON inválido.', 'rose');
-          return;
-        }
-      } else {
-        raw.split(/\r?\n/).forEach(line => {
-          const epMatch = line.match(/\bE?(\d{3,4})\b/i);
-          if (!epMatch) return;
-          const ep = Number(epMatch[1]);
-          if (ep < 1 || ep > 9999) return;
-
-          const urlMatch = line.match(/ok\.ru\/video\/(\d+)/i);
-          if (urlMatch) {
-            const idx = state.extraEpisodes.findIndex(x => x.ep === ep);
-            if (idx >= 0) state.extraEpisodes[idx].id = urlMatch[1];
-            else state.extraEpisodes.push({ ep, id: urlMatch[1] });
-            updated++;
-            return;
-          }
-
-          const parts = line.split('\t').map(s => s.trim()).filter(Boolean);
-          if (parts.length >= 2) {
-            const patch = {};
-            const rest = parts.slice(1);
-            if (rest[0]) patch.title = rest[0];
-            if (rest[1]) patch.guests = rest[1];
-            const img = rest.find(p => /^https?:\/\/.+\.(jpg|jpeg|png|webp|gif)/i.test(p));
-            if (img) patch.thumb = img;
-            updateMeta(ep, patch);
-            updated++;
-          }
-        });
-      }
-
-      if (updated > 0) {
-        saveState();
-        render();
-        document.getElementById('bulkPasteInput').value = '';
-        importModal.classList.remove('open');
-        showToast(`¡${updated} episodios actualizados!`, 'emerald');
-      } else {
-        showToast('No se detectaron filas válidas.', 'amber');
-      }
-    });
-
-    document.getElementById('exportJsonBtn').addEventListener('click', () => {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `running-man-progreso-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('Respaldo JSON descargado.', 'emerald');
-    });
-
-    document.getElementById('importJsonInput').addEventListener('change', e => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          state = { ...state, ...JSON.parse(reader.result) };
-          saveState();
-          if (autoMarkToggleEl) autoMarkToggleEl.checked = state.autoMark !== false;
-          render();
-          showToast('Respaldo JSON restaurado.', 'emerald');
-        } catch {
-          showToast('Archivo JSON inválido.', 'rose');
-        }
-      };
-      reader.readAsText(file);
-    });
-
-    document.getElementById('resetProgressBtn').addEventListener('click', () => {
-      state.progress = {};
-      saveState();
-      render();
-      showToast('Progreso reiniciado.', 'rose');
-    });
-
-    document.addEventListener('keydown', e => {
-      if (e.key === 'Escape') {
-        if (document.getElementById('videoModal').classList.contains('open')) closeVideoModal();
-        if (importModal.classList.contains('open')) importModal.classList.remove('open');
-        if (tmdbModal.classList.contains('open')) tmdbModal.classList.remove('open');
-      }
-    });
-
-    const tmdbModal = document.getElementById('tmdbModal');
-    const tmdbStatusMsg = document.getElementById('tmdbStatusMsg');
-    const tmdbKeyInput = document.getElementById('tmdbKeyInput');
-    const TMDB_KEY_STORAGE = 'rm_tmdb_api_key';
-
-    try {
-      const savedKey = localStorage.getItem(TMDB_KEY_STORAGE);
-      if (savedKey) tmdbKeyInput.value = savedKey;
-    } catch {}
-
-    document.getElementById('openTmdbBtn').addEventListener('click', () => tmdbModal.classList.add('open'));
-    document.getElementById('closeTmdbModal').addEventListener('click', () => tmdbModal.classList.remove('open'));
-    document.getElementById('cancelTmdbBtn').addEventListener('click', () => tmdbModal.classList.remove('open'));
-    tmdbModal.addEventListener('click', e => {
-      if (e.target.id === 'tmdbModal') tmdbModal.classList.remove('open');
-    });
-
-    document.getElementById('syncTmdbBtn').addEventListener('click', async () => {
-      const key = tmdbKeyInput.value.trim();
-      if (!key) {
-        showToast('Ingresa tu API Key de TMDB.', 'amber');
+      if (status !== 'visto') {
+        banner.classList.add('hidden');
+        banner.classList.remove('flex');
         return;
       }
-      try { localStorage.setItem(TMDB_KEY_STORAGE, key); } catch {}
 
-      const btn = document.getElementById('syncTmdbBtn');
-      btn.disabled = true;
-      btn.textContent = 'Sincronizando...';
-      tmdbStatusMsg.classList.remove('hidden');
-      tmdbStatusMsg.textContent = 'Consultando TMDB (Running Man)...';
+      const all = getAllEpisodes();
+      const idx = all.findIndex(e => e.ep === epNum);
+      const nextEp = idx >= 0 ? all[idx + 1] : null;
 
-      try {
-        const showRes = await fetch(`https://api.themoviedb.org/3/tv/33238?api_key=${encodeURIComponent(key)}&language=es-ES`);
-        if (!showRes.ok) throw new Error('API Key inválida o sin acceso.');
-        const showData = await showRes.json();
-        const seasons = Array.isArray(showData.seasons)
-          ? showData.seasons.filter(s => s.season_number >= 1).map(s => s.season_number)
-          : [1];
-
-        let updated = 0;
-
-        for (const sNum of seasons) {
-          tmdbStatusMsg.textContent = `Revisando temporada ${sNum} en TMDB...`;
-          const res = await fetch(`https://api.themoviedb.org/3/tv/33238/season/${sNum}?api_key=${encodeURIComponent(key)}&language=es-ES`);
-          if (!res.ok) continue;
-          const data = await res.json();
-          const episodes = Array.isArray(data.episodes) ? data.episodes : [];
-
-          episodes.forEach(ep => {
-            const num = Number(ep.episode_number);
-            if (num >= 715 && num <= 850) {
-              const current = getMeta(num);
-              const patch = {};
-              if (ep.still_path) patch.thumb = `https://image.tmdb.org/t/p/w500${ep.still_path}`;
-              if (ep.air_date) patch.date = ep.air_date;
-              if (ep.name && (!current.title || current.title === `Episodio ${num}`)) {
-                patch.title = ep.name;
-              }
-              if (Object.keys(patch).length > 0) {
-                updateMeta(num, patch);
-                updated++;
-              }
-            }
-          });
-        }
-
-        saveState();
-        render();
-        tmdbStatusMsg.textContent = `¡Listo! Se cargaron imágenes reales para ${updated} episodios desde TMDB.`;
-        showToast(`¡${updated} carátulas cargadas desde TMDB!`, 'emerald');
-      } catch (err) {
-        tmdbStatusMsg.textContent = `Error: ${err.message}`;
-        showToast('No se pudo conectar con TMDB.', 'rose');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Descargar imágenes';
+      if (!nextEp) {
+        banner.classList.add('hidden');
+        banner.classList.remove('flex');
+        return;
       }
-    });
 
-    // Menú desplegable de Opciones
-    const optionsMenuBtn = document.getElementById('optionsMenuBtn');
-    const optionsDropdown = document.getElementById('optionsDropdown');
-    if (optionsMenuBtn && optionsDropdown) {
-      optionsMenuBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        optionsDropdown.classList.toggle('hidden');
-        optionsDropdown.classList.toggle('flex');
-      });
-      document.addEventListener('click', (e) => {
-        if (!optionsDropdown.contains(e.target) && !optionsMenuBtn.contains(e.target)) {
-          optionsDropdown.classList.add('hidden');
-          optionsDropdown.classList.remove('flex');
-        }
-      });
+      if (bannerText) {
+        bannerText.textContent = `¡Ep ${epNum} finalizado! Siguiente: Ep ${nextEp.ep}`;
+      }
+      nextBtn.onclick = () => {
+        openVideoModal(nextEp.ep);
+      };
+      banner.classList.remove('hidden');
+      banner.classList.add('flex');
     }
 
-    // Init
+    const selectSeriesRM = document.getElementById('selectSeriesRM');
+    const selectSeriesHDYP = document.getElementById('selectSeriesHDYP');
+    const switchSeriesBtn = document.getElementById('switchSeriesBtn');
+    const seriesCarousel = document.getElementById('seriesCarousel');
+    const trackerView = document.getElementById('trackerView');
+    const brandTitleText = document.getElementById('brandTitleText');
+    const brandIconBox = document.getElementById('brandIconBox');
+    const autoMarkToggleEl = document.getElementById('autoMarkToggle');
+
+    function showCarousel() {
+      if (seriesCarousel && trackerView) {
+        seriesCarousel.classList.remove('hidden');
+        trackerView.classList.add('hidden');
+      }
+    }
+
+    function enterSeries(seriesKey) {
+      const btn = seriesKey === 'rm' ? selectSeriesRM : selectSeriesHDYP;
+      const animClass = seriesKey === 'rm' ? 'show-click-rm' : 'show-click-hdyp';
+      if (btn) {
+        btn.classList.remove('show-click-rm', 'show-click-hdyp');
+        void btn.offsetWidth;
+        btn.classList.add(animClass);
+      }
+
+      setTimeout(() => {
+        activeSeries = seriesKey;
+        activeYearFilter = 'todos';
+        activeRangeKey = 'todos';
+        activeStatusFilter = 'todos';
+        if (seriesKey === 'hdyp') {
+          document.body.classList.add('theme-hdyp');
+          if (brandTitleText) {
+            brandTitleText.textContent = 'How Do You Play?';
+            brandTitleText.className = 'bg-gradient-to-r from-amber-300 via-orange-300 to-rose-400 bg-clip-text text-transparent';
+          }
+          if (brandIconBox) {
+            brandIconBox.className = 'flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-rose-500 to-orange-400 shadow-[0_0_20px_rgba(244,63,94,0.45)]';
+          }
+        } else {
+          document.body.classList.remove('theme-hdyp');
+          if (brandTitleText) {
+            brandTitleText.textContent = 'Running Man';
+            brandTitleText.className = 'bg-gradient-to-r from-[#f5e625] via-[#ffe84d] to-[#5ea3f2] bg-clip-text text-transparent drop-shadow-[0_2px_0_rgba(45,104,178,0.65)]';
+          }
+          if (brandIconBox) {
+            brandIconBox.className = 'flex h-11 w-11 items-center justify-center rounded-xl bg-[#2d68b2] shadow-[0_0_20px_rgba(45,104,178,0.45)]';
+          }
+        }
+        render();
+        if (seriesCarousel && trackerView) {
+          seriesCarousel.classList.add('hidden');
+          trackerView.classList.remove('hidden');
+        }
+      }, 360);
+    }
+
+    if (selectSeriesRM) selectSeriesRM.addEventListener('click', () => enterSeries('rm'));
+    if (selectSeriesHDYP) selectSeriesHDYP.addEventListener('click', () => enterSeries('hdyp'));
+    if (switchSeriesBtn) switchSeriesBtn.addEventListener('click', showCarousel);
     loadState();
-    if (autoMarkToggleEl) autoMarkToggleEl.checked = state.autoMark !== false;
-    render();
+    showCarousel();
 
     // Cargar automáticamente episodios nuevos generados por GitHub Actions (episodes_auto.json)
     fetch('./episodes_auto.json', { cache: 'no-store' })
@@ -1685,72 +1657,126 @@
         if ((!m.title || m.title === `Episodio ${item.ep}`) && w.title) {
           patch.title = await translateToSpanish(w.title);
         }
-        if ((!m.guests || m.guests === 'Por completar') && w.guests) patch.guests = w.guests;
-        if (!m.date && w.date) patch.date = w.date;
+        if ((!m.guests || m.guests === 'Por completar') && w.guests) {
+          patch.guests = w.guests;
+        }
+        if (!m.date && w.date) {
+          patch.date = w.date;
+        }
         if (Object.keys(patch).length > 0) {
           updateMeta(item.ep, patch);
           updated++;
         }
       }
-
       if (updated > 0) {
-        saveState();
         render();
-        showToast(`¡${updated} episodios autocompletados y traducidos con Wikipedia!`, 'emerald');
-      } else {
-        console.info('Wikipedia no devolvió coincidencias para:', pending.map(p => p.ep));
       }
     }
 
-    // Estela sutil del cursor (amarillo y azul)
-    (function initCursorTrail() {
-      const canvas = document.getElementById('cursorTrailCanvas');
-      if (!canvas) return;
-      const ctx = canvas.getContext('2d');
-      let w = (canvas.width = window.innerWidth);
-      let h = (canvas.height = window.innerHeight);
-      const particles = [];
+    const tmdbStatusMsg = document.getElementById('tmdbStatusMsg');
+    const syncTmdbBtn = document.getElementById('syncTmdbBtn');
+    const optionsMenuBtn = document.getElementById('optionsMenuBtn');
+    const optionsDropdown = document.getElementById('optionsDropdown');
+    const openTmdbBtn = document.getElementById('openTmdbBtn');
+    const tmdbModal = document.getElementById('tmdbModal');
+    const closeTmdbModal = document.getElementById('closeTmdbModal');
+    const cancelTmdbBtn = document.getElementById('cancelTmdbBtn');
 
-      window.addEventListener('resize', () => {
-        w = canvas.width = window.innerWidth;
-        h = canvas.height = window.innerHeight;
+    if (optionsMenuBtn && optionsDropdown) {
+      optionsMenuBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        optionsDropdown.classList.toggle('hidden');
+        optionsDropdown.classList.toggle('flex');
       });
+      document.addEventListener('click', () => {
+        optionsDropdown.classList.add('hidden');
+        optionsDropdown.classList.remove('flex');
+      });
+    }
 
-      window.addEventListener('mousemove', e => {
-        for (let i = 0; i < 2; i++) {
-          particles.push({
-            x: e.clientX + (Math.random() - 0.5) * 4,
-            y: e.clientY + (Math.random() - 0.5) * 4,
-            vx: (Math.random() - 0.5) * 0.6,
-            vy: (Math.random() - 0.5) * 0.6,
-            life: 1,
-            size: Math.random() * 3 + 2,
-            color: i % 2 === 0 ? '#f5e625' : '#2d68b2'
-          });
+    if (openTmdbBtn && tmdbModal) {
+      openTmdbBtn.addEventListener('click', () => {
+        tmdbModal.classList.add('open');
+        if (optionsDropdown) {
+          optionsDropdown.classList.add('hidden');
+          optionsDropdown.classList.remove('flex');
         }
       });
+    }
+    if (closeTmdbModal && tmdbModal) {
+      closeTmdbModal.addEventListener('click', () => tmdbModal.classList.remove('open'));
+    }
+    if (cancelTmdbBtn && tmdbModal) {
+      cancelTmdbBtn.addEventListener('click', () => tmdbModal.classList.remove('open'));
+    }
+    if (tmdbModal) {
+      tmdbModal.addEventListener('click', (e) => {
+        if (e.target.id === 'tmdbModal') tmdbModal.classList.remove('open');
+      });
+    }
 
-      function tick() {
-        ctx.clearRect(0, 0, w, h);
-        for (let i = particles.length - 1; i >= 0; i--) {
-          const p = particles[i];
-          p.x += p.vx;
-          p.y += p.vy;
-          p.life -= 0.04;
-          if (p.life <= 0) {
-            particles.splice(i, 1);
-            continue;
+    if (syncTmdbBtn) {
+      syncTmdbBtn.addEventListener('click', async () => {
+        const key = (document.getElementById('tmdbKeyInput')?.value || '').trim();
+        if (!key) {
+          showToast('Ingresa tu API Key (v3) de TMDB.', 'amber');
+          return;
+        }
+        const btn = syncTmdbBtn;
+        btn.disabled = true;
+        btn.textContent = 'Sincronizando...';
+        tmdbStatusMsg.classList.remove('hidden');
+        const isHdyp = activeSeries === 'hdyp';
+        const tmdbShowId = isHdyp ? 91455 : 33238;
+        const showLabel = isHdyp ? 'How Do You Play?' : 'Running Man';
+        tmdbStatusMsg.textContent = `Consultando TMDB (${showLabel})...`;
+
+        try {
+          const showRes = await fetch(`https://api.themoviedb.org/3/tv/${tmdbShowId}?api_key=${encodeURIComponent(key)}&language=es-ES`);
+          if (!showRes.ok) throw new Error('API Key inválida o sin acceso.');
+          const showData = await showRes.json();
+          const seasons = Array.isArray(showData.seasons)
+            ? showData.seasons.filter(s => s.season_number >= 1).map(s => s.season_number)
+            : [1];
+
+          let updated = 0;
+
+          for (const sNum of seasons) {
+            tmdbStatusMsg.textContent = `Revisando temporada ${sNum} en TMDB...`;
+            const res = await fetch(`https://api.themoviedb.org/3/tv/${tmdbShowId}/season/${sNum}?api_key=${encodeURIComponent(key)}&language=es-ES`);
+            if (!res.ok) continue;
+            const data = await res.json();
+            const episodes = Array.isArray(data.episodes) ? data.episodes : [];
+
+            episodes.forEach(ep => {
+              const num = Number(ep.episode_number);
+              const inRange = isHdyp ? (num >= 290 && num <= 400) : (num >= 715 && num <= 850);
+              if (inRange) {
+                const current = getMeta(num);
+                const patch = {};
+                if (ep.still_path) patch.thumb = `https://image.tmdb.org/t/p/w500${ep.still_path}`;
+                if (ep.air_date) patch.date = ep.air_date;
+                if (ep.name && (!current.title || current.title === `Episodio ${num}`)) {
+                  patch.title = ep.name;
+                }
+                if (Object.keys(patch).length > 0) {
+                  updateMeta(num, patch);
+                  updated++;
+                }
+              }
+            });
           }
-          ctx.globalAlpha = p.life * 0.55;
-          ctx.fillStyle = p.color;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
-          ctx.fill();
+
+          tmdbStatusMsg.textContent = `¡Listo! Se actualizaron ${updated} episodios.`;
+          render();
+        } catch (err) {
+          tmdbStatusMsg.textContent = 'Error: ' + err.message;
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Descargar imágenes';
         }
-        requestAnimationFrame(tick);
-      }
-      tick();
-    })();
+      });
+    }
   </script>
 </body>
 </html>
