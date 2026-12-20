@@ -450,6 +450,26 @@
   <!-- Toast Notification -->
   <div id="toast" class="hidden"></div>
 
+  <!-- Vista previa tipo Zoom (TV) al dejar el mouse 2 segundos sobre un episodio -->
+  <div id="tvPreviewPopup" class="pointer-events-none fixed inset-0 z-[70] flex items-center justify-center bg-black/55 opacity-0 backdrop-blur-[2px] transition-opacity duration-300">
+    <div id="tvPreviewCard" class="w-[92vw] max-w-2xl scale-95 overflow-hidden rounded-2xl border-2 border-[#f5e625]/70 bg-[#0f172a] shadow-[0_25px_70px_-15px_rgba(0,0,0,0.95)] transition-transform duration-300">
+      <div class="relative aspect-video w-full overflow-hidden bg-black">
+        <img id="tvPreviewImg" src="" alt="" class="h-full w-full object-cover" />
+        <div class="absolute inset-0 bg-gradient-to-t from-[#0f172a] via-black/25 to-black/20"></div>
+        <span id="tvPreviewBadge" class="absolute right-4 top-4 rounded-lg px-3 py-1 text-sm font-extrabold tracking-wide shadow-lg"></span>
+        <div class="absolute bottom-3 left-5 right-5 flex items-end justify-between">
+          <span id="tvPreviewEp" class="font-display text-4xl font-black tracking-tight text-[#f5e625] drop-shadow-[0_3px_10px_rgba(0,0,0,0.95)]"></span>
+          <span id="tvPreviewTime" class="rounded-lg bg-black/80 px-2.5 py-1 text-sm font-bold text-white backdrop-blur-sm"></span>
+        </div>
+      </div>
+      <div class="space-y-2.5 p-5 sm:p-6">
+        <h3 id="tvPreviewTitle" class="font-display text-2xl font-extrabold leading-tight text-white sm:text-3xl"></h3>
+        <p id="tvPreviewGuests" class="text-base leading-snug text-zinc-200 sm:text-lg"></p>
+        <p id="tvPreviewDate" class="text-sm font-semibold text-[#5ea3f2]"></p>
+      </div>
+    </div>
+  </div>
+
   <!-- Firebase Auth & Private Cloud Modal -->
   <div id="authModal" class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm">
     <div class="modal-panel w-full max-w-md overflow-hidden rounded-xl border border-white/10 bg-vikiSurface shadow-2xl">
@@ -1106,8 +1126,73 @@
       }).join('');
 
       document.querySelectorAll('[data-open-ep]').forEach(card => {
-        card.addEventListener('click', () => openVideoModal(Number(card.dataset.openEp)));
+        const epNum = Number(card.dataset.openEp);
+        card.addEventListener('click', () => {
+          hideTvPreview();
+          openVideoModal(epNum);
+        });
+        card.addEventListener('mouseenter', () => scheduleTvPreview(epNum));
+        card.addEventListener('mouseleave', hideTvPreview);
       });
+    }
+
+    // Vista previa tipo zoom (TV) tras dejar el ratón 2 segundos sobre un episodio
+    let tvPreviewTimer = null;
+    function scheduleTvPreview(epNum) {
+      clearTimeout(tvPreviewTimer);
+      tvPreviewTimer = setTimeout(() => showTvPreview(epNum), 2000);
+    }
+
+    function showTvPreview(epNum) {
+      if (activeModalEp) return;
+      const epObj = getAllEpisodes().find(e => e.ep === epNum);
+      if (!epObj) return;
+      const meta = getMeta(epNum);
+      const st = getStatusInfo(meta.status);
+
+      const popup = document.getElementById('tvPreviewPopup');
+      const card = document.getElementById('tvPreviewCard');
+      const img = document.getElementById('tvPreviewImg');
+      const badge = document.getElementById('tvPreviewBadge');
+      const epEl = document.getElementById('tvPreviewEp');
+      const timeEl = document.getElementById('tvPreviewTime');
+      const titleEl = document.getElementById('tvPreviewTitle');
+      const guestsEl = document.getElementById('tvPreviewGuests');
+      const dateEl = document.getElementById('tvPreviewDate');
+
+      if (!popup || !card) return;
+      if (meta.thumb && meta.thumb.trim()) {
+        img.src = meta.thumb;
+        img.classList.remove('hidden');
+      } else {
+        img.src = '';
+        img.classList.add('hidden');
+      }
+      badge.textContent = st.label;
+      badge.className = `absolute right-4 top-4 rounded-lg px-3 py-1 text-sm font-extrabold tracking-wide shadow-lg ${st.cls}`;
+      epEl.textContent = `Ep ${epNum}`;
+      timeEl.textContent = meta.time ? meta.time : '';
+      timeEl.classList.toggle('hidden', !meta.time);
+      titleEl.textContent = meta.title || `Episodio ${epNum}`;
+      guestsEl.innerHTML = `<span class="font-bold text-[#f5e625]">Invitados:</span> ${escapeHtml(meta.guests || 'Sin invitados')}`;
+      dateEl.textContent = meta.date ? `Emisión: ${meta.date}` : '';
+      dateEl.classList.toggle('hidden', !meta.date);
+
+      popup.classList.remove('opacity-0');
+      popup.classList.add('opacity-100');
+      card.classList.remove('scale-95');
+      card.classList.add('scale-100');
+    }
+
+    function hideTvPreview() {
+      clearTimeout(tvPreviewTimer);
+      const popup = document.getElementById('tvPreviewPopup');
+      const card = document.getElementById('tvPreviewCard');
+      if (!popup || !card) return;
+      popup.classList.add('opacity-0');
+      popup.classList.remove('opacity-100');
+      card.classList.add('scale-95');
+      card.classList.remove('scale-100');
     }
 
     function openVideoModal(epNum) {
