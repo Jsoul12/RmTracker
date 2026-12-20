@@ -1727,13 +1727,29 @@
         btn.textContent = 'Sincronizando...';
         tmdbStatusMsg.classList.remove('hidden');
         const isHdyp = activeSeries === 'hdyp';
-        const tmdbShowId = isHdyp ? 91455 : 33238;
+        let tmdbShowId = isHdyp ? 91455 : 33238;
         const showLabel = isHdyp ? 'How Do You Play?' : 'Running Man';
         tmdbStatusMsg.textContent = `Consultando TMDB (${showLabel})...`;
 
         try {
-          const showRes = await fetch(`https://api.themoviedb.org/3/tv/${tmdbShowId}?api_key=${encodeURIComponent(key)}&language=es-ES`);
-          if (!showRes.ok) throw new Error('API Key inválida o sin acceso.');
+          let showRes = await fetch(`https://api.themoviedb.org/3/tv/${tmdbShowId}?api_key=${encodeURIComponent(key)}&language=es-ES`);
+          if (!showRes.ok && isHdyp) {
+            tmdbStatusMsg.textContent = 'Buscando ID real de How Do You Play? en TMDB...';
+            const searchRes = await fetch(`https://api.themoviedb.org/3/search/tv?api_key=${encodeURIComponent(key)}&query=${encodeURIComponent('How Do You Play?')}&language=es-ES`);
+            if (searchRes.ok) {
+              const searchData = await searchRes.json();
+              const hit = (searchData.results || []).find(r =>
+                (r.original_name || '').includes('놀면 뭐하니') ||
+                (r.name || '').toLowerCase().includes('juegas') ||
+                (r.name || '').toLowerCase().includes('play')
+              ) || (searchData.results || [])[0];
+              if (hit && hit.id) {
+                tmdbShowId = hit.id;
+                showRes = await fetch(`https://api.themoviedb.org/3/tv/${tmdbShowId}?api_key=${encodeURIComponent(key)}&language=es-ES`);
+              }
+            }
+          }
+          if (!showRes.ok) throw new Error('API Key inválida o serie no encontrada.');
           const showData = await showRes.json();
           const seasons = Array.isArray(showData.seasons)
             ? showData.seasons.filter(s => s.season_number >= 1).map(s => s.season_number)
